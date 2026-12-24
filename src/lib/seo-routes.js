@@ -1,8 +1,8 @@
 import { siteUrl } from './site'
 
-export const defaultTitle = 'HOAWS | Human & Online Administrative / Web Solutions'
+export const defaultTitle = 'Humenera | Discover · Connect · Grow'
 export const defaultDescription =
-  'HOAWS creates digital systems, brands and online experiences that move ambitious businesses forward.'
+  'Get your business online on a Humenera subdomain with no domain to buy, plus business services, digital solutions and a network of independent businesses. Prices in US dollars.'
 
 /**
  * Every routable page of the site, keyed by its canonical path.
@@ -20,44 +20,111 @@ const routes = {
     description: defaultDescription,
   },
   '/services': {
-    title: 'Services | HOAWS',
+    title: 'Services | Humenera',
     description:
-      'Digital strategy, web experiences, social content, and business systems from HOAWS.',
+      'Administrative, website, branding, marketing, social media, business support, coaching, and training services from Humenera.',
   },
-  '/tessera-lumen': {
-    title: 'Tessera Lumen | HOAWS',
+  '/digital-solutions': {
+    title: 'Digital Solutions | Humenera',
     description:
-      'Tessera Lumen — Oracle of Sophia. Receive intuitive tarot readings online and claim a free reading among the first 100 customers.',
+      'Website hosting, business websites, online shops, email, payments, SEO, analytics and website maintenance from Humenera.',
   },
-  '/work': {
-    title: 'Work | HOAWS',
+  '/business-network': {
+    title: 'Business Network | Humenera',
     description:
-      'Explore selected digital brands, websites, products, and identities created by HOAWS.',
+      'Discover independent businesses hosted through the Humenera digital network.',
+  },
+  '/sop-library': {
+    title: 'SOP Library | Humenera',
+    description:
+      'How Humenera works: our process, service standards and what we need from you, plus free business guides, templates and checklists.',
+  },
+  '/pricing': {
+    title: 'Pricing | Humenera',
+    description:
+      'Humenera prices in US dollars: Tier 1 Starter on a Humenera subdomain from $5/month, website packages from $150, and add-on services.',
+  },
+  '/contact': {
+    title: 'Contact Humenera',
+    description:
+      'Contact Humenera for service enquiries, quotes, digital solutions and business support.',
+  },
+  '/account': {
+    title: 'Account | Humenera',
+    description: 'Customer account and saved order access for Humenera.',
+    robots: 'noindex, follow',
+  },
+  '/shop': {
+    title: 'Shop | Humenera',
+    description:
+      'Buy websites, branding, social media, SEO and monthly services at fixed US-dollar prices, or add larger work to a free quote request.',
+  },
+  '/quote': {
+    title: 'Request a Quote | Humenera',
+    description: 'Tell Humenera what your business needs and get a clear quote in US dollars.',
+  },
+  '/cart': {
+    title: 'Your Cart | Humenera',
+    description: 'Review your Humenera order and pay securely with PayFast.',
+    robots: 'noindex, nofollow',
+  },
+  '/checkout/success': {
+    title: 'Thank You | Humenera',
+    description: 'Your Humenera order.',
+    robots: 'noindex, nofollow',
+  },
+  '/checkout/cancelled': {
+    title: 'Payment Cancelled | Humenera',
+    description: 'Your Humenera payment was cancelled.',
+    robots: 'noindex, nofollow',
+  },
+  '/terms': {
+    title: 'Terms of Service | Humenera',
+    description: 'The terms that apply to Humenera services, Tier 1 Starter, subdomains, subscriptions and payments.',
+  },
+  '/privacy': {
+    title: 'Privacy Policy | Humenera',
+    description: 'How Humenera collects, uses and protects personal information under POPIA.',
+  },
+  '/refunds': {
+    title: 'Refund & Cancellation Policy | Humenera',
+    description: 'How cancellations and refunds work for Humenera once-off and monthly services.',
+  },
+  '/acceptable-use': {
+    title: 'Acceptable Use Policy | Humenera',
+    description: 'Rules for websites, email and listings hosted on Humenera subdomains.',
   },
   '/about': {
-    title: 'About | HOAWS',
+    title: 'About Humenera',
     description:
-      'Meet HOAWS and discover the thinking behind its digital and business transformation work.',
-  },
-  '/reviews': {
-    title: 'Reviews | HOAWS',
-    description:
-      'Read client feedback and share your experience working with HOAWS.',
+      'Learn who Humenera is, what we offer and how our connected business support ecosystem works.',
   },
   '/digital-card': {
-    title: 'Digital Card | HOAWS',
+    title: 'Digital Card | Humenera',
     description:
-      'Save, call, and connect with HOAWS from one digital business card.',
+      'Save, call, and connect with Humenera from one digital business card.',
+    image: '/brand/og-card.jpg',
+    imageAlt: 'Humenera business card for Sylvana Ellis',
   },
   // Private workspaces. They are reachable only by typing the URL, so they are
   // noindex on top of the X-Robots-Tag header set in vercel.json.
   '/reviews/admin': {
-    title: 'Review moderation | HOAWS',
+    title: 'Review moderation | Humenera',
     description: 'Private workspace for moderating client reviews.',
     robots: 'noindex, nofollow',
   },
+  '/orders/admin': {
+    title: 'Orders & quotes | Humenera',
+    description: 'Private workspace for orders and quote requests.',
+    robots: 'noindex, nofollow',
+  },
+  '/ops-manual': {
+    title: 'Operations manual | Humenera',
+    description: 'Private operations manual for the Humenera team.',
+    robots: 'noindex, nofollow',
+  },
   '/promos/admin': {
-    title: 'Announcement popup | HOAWS',
+    title: 'Announcement popup | Humenera',
     description: 'Private workspace for the home page announcement popup.',
     robots: 'noindex, nofollow',
   },
@@ -104,6 +171,8 @@ export function resolveRouteMeta(pathname) {
     title: entry.title,
     description: entry.description,
     robots: entry.robots || 'index, follow',
+    image: entry.image || null,
+    imageAlt: entry.imageAlt || null,
     canonical: `${siteUrl}${path === '/' ? '/' : path}`,
   }
 }

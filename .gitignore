@@ -11,3 +11,12 @@ dist/
 
 # Build-time server bundle used by scripts/prerender.mjs
 dist-ssr/
+
+# Internal operations manual content. The GitHub repo is public, so this
+# stays local and is imported into Supabase from /ops-manual.
+private/
+
+# Internal pricing workbook and original artwork. The site uses the generated
+# catalogue (src/data/catalogue.js) and optimised images in public/.
+*.xlsx
+brand-source/

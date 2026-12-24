@@ -1,4 +1,4 @@
--- HOAWS: migrate public.reviews from a bigint identity primary key to UUID.
+-- Humenera: migrate public.reviews from a bigint identity primary key to UUID.
 --
 -- Why: sequential bigint IDs can be enumerated; UUIDs cannot. Fresh installs
 -- created from the updated supabase/reviews.sql already use UUIDs and must

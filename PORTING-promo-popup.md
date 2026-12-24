@@ -1,6 +1,6 @@
 # Announcement popup — portable build guide
 
-How to stand up the HOAWS announcement popup on **another site**, from zero. This
+How to stand up the Humenera announcement popup on **another site**, from zero. This
 document is self-contained: follow it top to bottom and you will end up with a
 working popup plus its private admin page. It assumes the target site is
 React + Vite, because that is what the code is written in; Part 9 covers
@@ -65,7 +65,7 @@ Read this first. It is the spec; the code is just one implementation of it.
 
 **Tunable constants** live at the top of `PromoPopup.jsx`:
 `SHOW_DELAY_MS` (900), `AUTO_DISMISS_MS` (25000), `SCROLL_DISMISS_PX` (40),
-`SEEN_PREFIX` (`'hoaws-promo-seen:'` → change to your own site name).
+`SEEN_PREFIX` (`'humenera-promo-seen:'` → change to your own site name).
 
 ---
 
@@ -98,7 +98,7 @@ Netlify, Cloudflare Pages) for the CSP and `noindex` steps in Part 5.
 
 ### Step 2.1 — the admin whitelist table
 
-If the target site already has a whitelist table (HOAWS reuses `review_admins`
+If the target site already has a whitelist table (Humenera reuses `review_admins`
 from its reviews feature), keep it and go to 2.2. Otherwise create the minimal
 one. `promo-popups.sql` names `public.review_admins` inside its policies, so
 either that table exists or you rename it in both places (see Part 7).
@@ -220,7 +220,7 @@ supabase/setup-admin.sql
 ```
 
 Raw URLs, if you would rather pull them than copy from disk
-(`https://raw.githubusercontent.com/Jeraque007/HOAWS/main/` + the path):
+(`https://raw.githubusercontent.com/<owner>/<repo>/main/` + the path):
 
 ```
 src/lib/promo.js
@@ -249,7 +249,7 @@ export const supabase = supabaseUrl && supabaseAnonKey
 ```
 
 …then bring across these members, in this order (they are contiguous-ish blocks
-in the HOAWS file):
+in the Humenera file):
 
 | Member | Purpose |
 | --- | --- |
@@ -309,7 +309,7 @@ its own stylesheet, so it travels with the component.
 
 ### 5.2 Mount the popup
 
-Drop `<PromoPopup />` at the top of whichever page should show it. In HOAWS that
+Drop `<PromoPopup />` at the top of whichever page should show it. In Humenera that
 is `src/pages/Home.jsx`:
 
 ```jsx
@@ -361,7 +361,7 @@ the realtime auth socket.
 
 ### 5.5 Change the admin email
 
-`setup-admin.sql` hardcodes the address `digital@hoaws.co.za` — change it to your own
+`setup-admin.sql` hardcodes the address `digital@humenera.com` — change it to your own
 admin login before you run it. Everything else (table name, bucket name, route,
 sessionStorage prefix) is renameable, and Part 7 lists every place each name
 appears so nothing gets missed. Out of the box it all works as-is.
@@ -402,7 +402,7 @@ quote **Playfair Display** (italic). Copy this into the target `index.html` — 
 
 `.button` + `.button-primary` (the Enter site button), `.container`, `.section`,
 and the `.page-hero*` classes. If the target site lacks them, paste this into its
-global stylesheet — the values are HOAWS's, retheme at will:
+global stylesheet — the values are Humenera's, retheme at will:
 
 ```css
 :root {

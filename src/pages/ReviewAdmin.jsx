@@ -199,7 +199,7 @@ export default function ReviewAdmin() {
         <div className="container">
           <div className="review-admin-toolbar">
             <div>
-              <Link className="review-admin-back" to="/reviews"><ArrowLeft size={15} /> Back to Reviews</Link>
+              <Link className="review-admin-back" to="/"><ArrowLeft size={15} /> Back to the site</Link>
               <p className="eyebrow">Signed in as {session.user?.email || 'administrator'}</p>
             </div>
             <button className="review-admin-signout" type="button" onClick={handleSignOut}><LogOut size={15} /> Sign out</button>

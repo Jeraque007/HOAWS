@@ -1,0 +1,13 @@
+.digital-solutions-page{background:#fff;color:var(--ink)}
+.digital-hero{padding:62px 0 68px;color:#fff;background:linear-gradient(115deg,#18316e,#3157c2 67%,#674dd1)}
+.digital-kicker{margin:0 0 11px;color:#5266c8;font-size:14px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.digital-hero .digital-kicker{color:#d6ddff}.digital-hero h1{margin:0;font-size:clamp(2.8rem,5.5vw,4.8rem);letter-spacing:-.07em;line-height:1}
+.digital-hero h1 em{display:block;color:#d5d1ff;font-family:'Playfair Display',serif;font-weight:600;font-style:italic}
+.digital-hero-inner>p:not(.digital-kicker){max-width:610px;margin:18px 0 21px;color:rgba(255,255,255,.8);font-size:16px;line-height:1.75}
+.digital-categories{background:#f7f8fc}.digital-section-heading{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:28px}
+.digital-section-heading h2{margin:0;font-size:clamp(2rem,4vw,3.2rem);letter-spacing:-.06em}.digital-section-heading>p{max-width:350px;margin:0 0 5px;color:#69758f;font-size:15px;line-height:1.7}
+.digital-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.digital-category-grid article{display:flex;min-height:220px;flex-direction:column;padding:20px;border:1px solid #e3e7f3;border-radius:13px;background:#fff}
+.digital-category-top{display:flex;align-items:center;justify-content:space-between}.digital-category-top>span:first-child{display:grid;width:40px;height:40px;place-items:center;border-radius:10px;background:#eef1ff;color:#5266c8}.digital-category-top>span:last-child{color:#8792ac;font-size:13px;font-weight:800}
+.digital-category-grid h3{margin:18px 0 7px;font-size:16px}.digital-category-grid p{margin:0;color:#69758f;font-size:15px;line-height:1.65}.digital-category-grid a{display:flex;align-items:center;gap:6px;margin-top:auto;color:#4c61c4;font-size:14px;font-weight:800}
+@media(max-width:850px){.digital-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.digital-hero{padding:48px 0}.digital-section-heading{align-items:flex-start;flex-direction:column}.digital-category-grid{grid-template-columns:1fr}}

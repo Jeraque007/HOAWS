@@ -1,0 +1,11 @@
+# Never upload these to Vercel
+private/
+brand-source/
+*.xlsx
+.env
+.env.*
+!.env.example
+dist/
+dist-ssr/
+node_modules/
+*.log

@@ -1,19 +1,19 @@
-/* HOAWS global stylesheet - design tokens, resets, base layout, buttons and shared utilities. */
+/* Humenera global stylesheet - design tokens, resets, base layout, buttons and shared utilities. */
 
 /* Google Fonts now load in index.html via preconnect + <link> (see that file);
    a CSS @import here would force a render-blocking request chain on mobile. */
 
 :root {
-  --ink: #07131b;
-  --deep: #0a202b;
-  --navy: #0f3441;
-  --cyan: #5ce3ed;
-  --cyan-deep: #1b9db0;
-  --gold: #efbd53;
-  --gold-soft: #f9dd9a;
-  --cream: #f6f4ed;
-  --muted: #82949a;
-  --line: rgba(9, 38, 49, 0.14);
+  --ink: #17213d;
+  --deep: #111b38;
+  --navy: #1d3c91;
+  --cyan: #4a65ff;
+  --cyan-deep: #3158d8;
+  --gold: #7251e8;
+  --gold-soft: #b7a8ff;
+  --cream: #f6f8ff;
+  --muted: #77819a;
+  --line: rgba(37, 59, 113, 0.12);
   --white: #fff;
 }
 
@@ -36,7 +36,7 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   color: var(--ink);
-  background: var(--cream);
+  background: #fff;
   font-family: 'Manrope', sans-serif;
   font-size: 15px;
   line-height: 1.65;
@@ -74,15 +74,15 @@ button, input, textarea, select { font: inherit; }
 }
 
 .button-primary {
-  background: var(--cyan);
-  color: var(--ink);
-  box-shadow: 0 12px 30px rgba(92,227,237,0.28);
+  background: linear-gradient(110deg, #3264ed, #6241d8);
+  color: var(--white);
+  box-shadow: 0 10px 24px rgba(74, 91, 220, .22);
 }
 
 .button-gold {
   background: var(--gold);
-  color: var(--ink);
-  box-shadow: 0 12px 30px rgba(239,189,83,0.25);
+  color: var(--white);
+  box-shadow: 0 10px 24px rgba(91, 65, 216, .2);
 }
 .text-link {
   display: inline-flex;
@@ -94,7 +94,7 @@ button, input, textarea, select { font: inherit; }
 }
 
 .text-link:hover { color: var(--cyan); }
-.section { padding: 120px 0; }
+.section { padding: 92px 0; }
 .form-error { color: #b74b3c; font-size: 12px; }
 .reveal { animation: reveal .8s both; }
 @keyframes reveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
@@ -111,6 +111,127 @@ button, input, textarea, select { font: inherit; }
 
 @media (max-width: 800px) {
   .container { width: min(100% - 40px, 600px); }
-  .section { padding: 90px 0; }
+  .section { padding: 68px 0; }
 }
 
+
+/* ---------------------------------------------------------------------------
+   Shared building blocks for the Humenera pages (shop, cart, quote, legal,
+   checkout, admin). Type sizes start at 14px for body copy so text stays
+   readable on phones.
+   --------------------------------------------------------------------------- */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible { outline: 3px solid rgba(74, 101, 255, .45); outline-offset: 2px; }
+
+.hm-hero {
+  padding: 64px 0 70px;
+  color: #fff;
+  background: linear-gradient(115deg, #18316e, #3157c2 67%, #674dd1);
+}
+.hm-kicker {
+  margin: 0 0 12px;
+  color: #4a5fd0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.hm-hero .hm-kicker { color: #d6ddff; }
+.hm-hero h1 {
+  max-width: 900px;
+  margin: 0;
+  font-size: clamp(2.4rem, 5.2vw, 4.4rem);
+  letter-spacing: -.06em;
+  line-height: 1.02;
+}
+.hm-hero h1 em { color: #d5d1ff; font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; }
+.hm-hero-lead { max-width: 640px; margin: 18px 0 0; color: rgba(255,255,255,.86); font-size: 17px; line-height: 1.65; }
+.hm-section-title { margin: 0 0 8px; font-size: clamp(1.7rem, 3.2vw, 2.5rem); letter-spacing: -.05em; line-height: 1.1; }
+.hm-muted { color: #5f6b86; }
+
+.hm-card {
+  border: 1px solid #e1e6f3;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(35, 52, 111, .06);
+}
+
+.hm-field { display: grid; gap: 6px; color: #2f3a55; font-size: 14px; font-weight: 700; }
+.hm-field input,
+.hm-field select,
+.hm-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #d5dbeb;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+.hm-field textarea { min-height: 120px; resize: vertical; }
+.hm-field input:focus,
+.hm-field select:focus,
+.hm-field textarea:focus { outline: 3px solid rgba(74, 101, 255, .25); border-color: #5f74e0; }
+.hm-field small { color: #6b7590; font-size: 13px; font-weight: 500; }
+.hm-check { display: flex; align-items: flex-start; gap: 10px; color: #3a4562; font-size: 14px; line-height: 1.5; }
+.hm-check input { width: 18px; height: 18px; margin-top: 2px; flex: 0 0 auto; accent-color: #4a5fd0; }
+.hm-check a { color: #3158d8; text-decoration: underline; }
+
+.hm-alert { padding: 12px 14px; border-radius: 10px; font-size: 14px; line-height: 1.55; }
+.hm-alert-error { border: 1px solid #f1c4bd; background: #fff4f2; color: #9a3326; }
+.hm-alert-info { border: 1px solid #cfd8fb; background: #f3f6ff; color: #2c3f8f; }
+.hm-alert-success { border: 1px solid #bfe3c6; background: #f1fbf3; color: #23663a; }
+
+.hm-button-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid #c9d1ee;
+  border-radius: 999px;
+  background: #fff;
+  color: #2f45b8;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.hm-button-ghost:hover { border-color: #5f74e0; }
+.button { font-size: 14px; }
+.button:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+
+.hm-add-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #3f57cf;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+.hm-add-button:hover { background: #2f45b8; }
+.hm-add-button.is-added { background: #e9f6ec; color: #23663a; }
+.hm-add-button.is-quote { background: #f1edff; color: #5136b8; }
+.hm-add-button.is-quote.is-added { background: #e9f6ec; color: #23663a; }

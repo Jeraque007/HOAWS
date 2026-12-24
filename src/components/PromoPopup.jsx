@@ -13,7 +13,7 @@ const AUTO_DISMISS_MS = 25000
 const SCROLL_DISMISS_PX = 40
 // One viewing per browser session, per popup. Swap sessionStorage for
 // localStorage here if it should be limited to once per visitor per day instead.
-const SEEN_PREFIX = 'hoaws-promo-seen:'
+const SEEN_PREFIX = 'humenera-promo-seen:'
 
 function hasSeenPromo(id) {
   try {

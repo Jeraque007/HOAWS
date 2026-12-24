@@ -1,44 +1,57 @@
 import { Link } from 'react-router-dom'
 import { Download, Instagram } from 'lucide-react'
-import { contactEmail, contactPhone, contactPhoneTel, navItems, socials } from '../lib/site'
-import homeLogo from '../assets/hoaws-translucent.webp'
+import { contactEmail, contactPhone, contactPhoneTel, footerNavItems, googleBusiness, legalNavItems, socials } from '../lib/site'
 import './Footer.css'
 
 const [instagram, facebook, tiktok] = socials
-const googleBusiness = 'https://www.google.com/search?sca_esv=208f0a03c550a3c8&sxsrf=APpeQntesk0_XHYuwRlgfVy7n6Ce0ewzfw%3A1790358659388&q=Rum%20Raisin%20Digital&stick=H4sIAAAAAAAAAONgU1I1qDBJsbRIMzYzSUxNNrZITU6yMqgwSjUxNkwxN05ONUhOSTM2WcQqFFSaqxCUmFmcmafgkpmeWZKYAwCe2bt7PgAAAA&mat=Cb7oQjhhUzhn&ved=2ahUKEwiA2KbfpYqXAxVgRZ8JHX1NB78QrMcEegQIGRAC'
 
 export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <img className="footer-logo" src={homeLogo} alt="HOAWS" loading="lazy" decoding="async" />
-          <p className="footer-note">Human &amp; Online Administrative / Web Solutions</p>
+          <Link className="footer-brand" to="/">
+            <img src="/brand/humenera-mark-96.webp" alt="" width="36" height="36" loading="lazy" />
+            <span>Humenera</span>
+          </Link>
+          <p className="footer-note">Discover · Connect · Grow</p>
+          <p className="footer-blurb">
+            Get your business online on a Humenera subdomain, with no domain to buy.
+            All prices are in US dollars.
+          </p>
         </div>
 
-        <div className="footer-links">
-          <p className="eyebrow">Explore</p>
-          {navItems.filter(([label]) => label !== 'Digital Card').map(([label, path]) => (
+        <nav className="footer-links" aria-label="Footer">
+          <p className="footer-heading">Explore</p>
+          {footerNavItems.map(([label, path]) => (
             <Link key={path} to={path}>{label}</Link>
           ))}
-        </div>
+        </nav>
+
+        <nav className="footer-links" aria-label="Legal">
+          <p className="footer-heading">Legal</p>
+          {legalNavItems.map(([label, path]) => (
+            <Link key={path} to={path}>{label}</Link>
+          ))}
+        </nav>
 
         <div className="footer-links">
-          <p className="eyebrow">Connect</p>
+          <p className="footer-heading">Connect</p>
           <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
           <a href={contactPhoneTel}>{contactPhone}</a>
+          <Link to="/contact">Contact Humenera</Link>
           <div className="socials">
-            <a href={instagram.url} aria-label={instagram.label} target="_blank" rel="noreferrer"><Instagram size={18} /></a>
-            <a href={facebook.url} aria-label={facebook.label} target="_blank" rel="noreferrer"><span className="facebook-icon">f</span></a>
-            <a href={tiktok.url} aria-label={tiktok.label} target="_blank" rel="noreferrer"><span className="tiktok-icon">♪</span></a>
-            <a href={googleBusiness} aria-label="Google Business for Hoaws" target="_blank" rel="noreferrer"><span className="google-icon">G</span></a>
+            <a href={instagram.url} aria-label="Humenera on Instagram" target="_blank" rel="noreferrer"><Instagram size={18} /></a>
+            <a href={facebook.url} aria-label="Humenera on Facebook" target="_blank" rel="noreferrer"><span className="facebook-icon" aria-hidden="true">f</span></a>
+            <a href={tiktok.url} aria-label="Humenera on TikTok" target="_blank" rel="noreferrer"><span className="tiktok-icon" aria-hidden="true">♪</span></a>
+            <a href={googleBusiness} aria-label="Humenera on Google" target="_blank" rel="noreferrer"><span className="google-icon" aria-hidden="true">G</span></a>
           </div>
         </div>
       </div>
 
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} HOAWS. Built for what's next.</span>
-        <a href="/hoaws.vcf"><Download size={14} /> Save contact</a>
+        <span>© {new Date().getFullYear()} Humenera. Payments are processed securely by PayFast.</span>
+        <a href="/humenera.vcf"><Download size={14} /> Save contact</a>
       </div>
     </footer>
   )

@@ -92,6 +92,22 @@ function buildHead(template, meta) {
     'twitter:description',
   )
 
+  // Optional per-route share image (e.g. the digital card). Routes without
+  // one keep the site-wide image from index.html.
+  if (meta.image) {
+    const imageUrl = escapeHtml(new URL(meta.image, meta.canonical).href)
+    html = replaceOnce(html, /<meta\b[^>]*property="og:image"[^>]*>/, `<meta property="og:image" content="${imageUrl}" />`, 'og:image')
+    html = replaceOnce(html, /<meta\b[^>]*name="twitter:image"[^>]*>/, `<meta name="twitter:image" content="${imageUrl}" />`, 'twitter:image')
+    if (meta.imageAlt) {
+      html = replaceOnce(
+        html,
+        /<meta\b[^>]*property="og:image:alt"[^>]*>/,
+        `<meta property="og:image:alt" content="${escapeHtml(meta.imageAlt)}" />`,
+        'og:image:alt',
+      )
+    }
+  }
+
   // Same id the client upserts, so React replaces this block instead of
   // adding a second copy of it once the bundle boots.
   const origin = new URL(meta.canonical).origin

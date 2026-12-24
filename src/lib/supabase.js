@@ -381,9 +381,20 @@ export async function saveOpsSop(sop, previousCode) {
   } catch (error) {
     return { data: null, error }
   }
-  const result = await supabase.from('ops_sops').upsert(row, { onConflict: 'code' }).select(sopFields).single()
-  if (!result.error && previousCode && previousCode !== row.code) {
-    await supabase.from('ops_sops').delete().eq('code', previousCode)
+  // Editing in place: update that row only.
+  if (previousCode && previousCode === row.code) {
+    return supabase.from('ops_sops').update(row).eq('code', row.code).select(sopFields).single()
+  }
+  // New SOP or a new code: insert, so a code that is already taken is refused
+  // instead of overwriting another SOP. (Replacing on purpose is what Import
+  // is for.)
+  const result = await supabase.from('ops_sops').insert(row).select(sopFields).single()
+  if (result.error?.code === '23505') {
+    return { data: null, error: new Error(`${row.code} is already used by another SOP. Choose a different code.`) }
+  }
+  if (!result.error && previousCode) {
+    const { error: deleteError } = await supabase.from('ops_sops').delete().eq('code', previousCode)
+    if (deleteError) return { data: result.data, error: new Error(`Saved as ${row.code}, but the old ${previousCode} could not be removed: ${deleteError.message}`) }
   }
   return result
 }

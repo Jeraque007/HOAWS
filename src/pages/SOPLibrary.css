@@ -3,10 +3,10 @@
 .library-hero-inner { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
 .library-hero-copy { max-width: 720px; }
 .library-kicker { margin: 0 0 12px; color: #5064ca; font-size: 14px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
-.library-hero .library-kicker { color: #cbd6ff; }
+.library-hero .library-kicker { color: #e6ebff; }
 .library-hero h1 { margin: 0; font-size: clamp(2.8rem,5.6vw,4.7rem); letter-spacing: -.075em; line-height: 1; }
 .library-hero h1 span { color: #cbd4ff; }
-.library-hero-copy > p:last-child { max-width: 620px; margin: 18px 0 0; color: rgba(255,255,255,.82); font-size: 18px; line-height: 1.6; }
+.library-hero-copy > p:last-child { max-width: 620px; margin: 18px 0 0; color: rgba(255,255,255,.94); font-size: 18px; line-height: 1.6; }
 .library-hero-icon { flex: 0 0 auto; color: rgba(255,255,255,.76); }
 .library-content { background: #f7f8ff; }
 .library-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
@@ -23,7 +23,7 @@
 .library-card-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 9px; background: #eef1ff; color: #4160dc; }
 .library-type { padding: 5px 9px; border-radius: 999px; background: #f1efff; color: #624bc5; font-size: 13px; font-weight: 800; }
 .library-card h3 { margin: 17px 0 6px; font-size: 18px; letter-spacing: -.03em; line-height: 1.25; }
-.library-card > p { margin: 0 0 15px; color: #6d7892; font-size: 15px; line-height: 1.65; }
+.library-card > p { margin: 0 0 15px; color: #56617d; font-size: 15px; line-height: 1.65; }
 .library-card details { margin-top: auto; border-top: 1px solid #edf0f7; }
 .library-card summary { padding-top: 12px; color: #3b5fce; font-size: 14px; font-weight: 800; cursor: pointer; }
 .library-card details ul { display: grid; gap: 7px; margin: 10px 0 2px; padding-left: 17px; color: #59657f; font-size: 14px; line-height: 1.6; }

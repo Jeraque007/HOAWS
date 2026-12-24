@@ -121,7 +121,10 @@ export default function QuoteDocument({ quote, onSave, onClose }) {
   const [note, setNote] = useState(quote.quote_note || '')
   const [status, setStatus] = useState('')
 
-  const sum = useMemo(() => totals(lines), [lines])
+  // Unnamed lines are dropped everywhere (preview, totals, email and save),
+  // so the totals always match the lines the customer sees.
+  const namedLines = useMemo(() => lines.filter(line => line.name.trim()), [lines])
+  const sum = useMemo(() => totals(namedLines), [namedLines])
   const issued = quote.quoted_at ? isoDate(new Date(quote.quoted_at)) : isoDate(new Date())
 
   useEffect(() => {
@@ -164,7 +167,7 @@ export default function QuoteDocument({ quote, onSave, onClose }) {
 
   async function copyEmail() {
     try {
-      await navigator.clipboard.writeText(emailText({ quote, lines, sum, validUntil, paymentTerms, note }))
+      await navigator.clipboard.writeText(emailText({ quote, lines: namedLines, sum, validUntil, paymentTerms, note }))
       setStatus('copied')
     } catch {
       setStatus('copy-failed')
@@ -244,7 +247,7 @@ export default function QuoteDocument({ quote, onSave, onClose }) {
         <table className="quote-doc-table">
           <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th></tr></thead>
           <tbody>
-            {lines.filter(line => line.name.trim()).map((line, index) => (
+            {namedLines.map((line, index) => (
               <tr key={index}><td>{line.name}</td><td>{line.qty}</td><td>{linePrice(line)}</td></tr>
             ))}
           </tbody>

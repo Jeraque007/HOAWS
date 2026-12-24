@@ -194,4 +194,25 @@ for (const routePath of routePaths) {
   console.log(`  ${routePath.padEnd(16)} -> ${relative(root, outputFile)}`)
 }
 
-console.log(`Prerendered ${routePaths.length} routes.`)
+// A real 404 page. vercel.json lists every route explicitly and has no
+// catch-all, so Vercel serves dist/404.html with a 404 status for unknown
+// URLs; search engines then drop them instead of indexing soft-404 shells.
+// The bundle still boots and the router shows the NotFound page.
+{
+  const home = resolveRouteMeta('/')
+  const notFoundBody = bodyOf(await render('/__humenera-not-found__'))
+  const notFoundHtml = buildHead(template, {
+    title: 'Page not found | Humenera',
+    description: home.description,
+    robots: 'noindex, nofollow',
+    canonical: home.canonical,
+  })
+    // A missing page has no canonical address or page-level structured data.
+    .replace(/\s*<link\b[^>]*rel="canonical"[^>]*>/, '')
+    .replace(/\s*<script type="application\/ld\+json" id="seo-page-json-ld">[\s\S]*?<\/script>/, '')
+    .replace(ROOT_OPEN, `${ROOT_OPEN}${notFoundBody}`)
+  await writeFile(join(distDir, '404.html'), notFoundHtml, 'utf8')
+  console.log(`  ${'(not found)'.padEnd(16)} -> ${relative(root, join(distDir, '404.html'))}`)
+}
+
+console.log(`Prerendered ${routePaths.length} routes and the 404 page.`)

@@ -64,6 +64,9 @@ export default function ShowcaseVideo({ src, poster, label }) {
             loop
             playsInline
             preload="none"
+            loading="lazy"
+            width="1280"
+            height="800"
             aria-label={label}
             onPlay={() => setPlaying(true)}
             onPause={() => setPlaying(false)}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, FileText, Lock, Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react'
-import { useCart } from '../lib/cart'
+import { rememberPendingOrder, useCart } from '../lib/cart'
 import { formatUsd, formatZar, priceLabel } from '../lib/pricing'
 import './Cart.css'
 
@@ -34,7 +34,7 @@ function submitToPayfast(action, fields) {
   form.submit()
 }
 
-function CartLine({ line }) {
+function CartLine({ line, locked }) {
   const { setQty, remove } = useCart()
   const total = (line.onceTotalCents + line.monthlyTotalCents) / 100
   return (
@@ -46,9 +46,9 @@ function CartLine({ line }) {
       <div className="cart-line-controls">
         {line.maxQty > 1 ? (
           <div className="cart-qty" role="group" aria-label={`Quantity for ${line.name}`}>
-            <button type="button" onClick={() => setQty(line.id, line.qty - 1)} disabled={line.qty <= 1} aria-label="Decrease quantity"><Minus size={14} /></button>
+            <button type="button" onClick={() => setQty(line.id, line.qty - 1)} disabled={locked || line.qty <= 1} aria-label="Decrease quantity"><Minus size={14} /></button>
             <span aria-live="polite">{line.qty} <small>{line.qty === 1 ? '' : line.qtyLabel === 'qty' ? '' : line.qtyLabel}</small></span>
-            <button type="button" onClick={() => setQty(line.id, line.qty + 1)} disabled={line.qty >= line.maxQty} aria-label="Increase quantity"><Plus size={14} /></button>
+            <button type="button" onClick={() => setQty(line.id, line.qty + 1)} disabled={locked || line.qty >= line.maxQty} aria-label="Increase quantity"><Plus size={14} /></button>
           </div>
         ) : <span className="cart-qty-fixed">1</span>}
         <span className="cart-line-total">
@@ -56,7 +56,7 @@ function CartLine({ line }) {
             ? <>{line.onceTotalCents ? formatUsd(line.onceTotalCents / 100) : ''}{line.onceTotalCents && line.monthlyTotalCents ? ' + ' : ''}{line.monthlyTotalCents ? `${formatUsd(line.monthlyTotalCents / 100)}/mo` : ''}{!total ? formatUsd(0) : ''}</>
             : <>from {formatUsd(line.usd * line.qty)}</>}
         </span>
-        <button type="button" className="cart-remove" onClick={() => remove(line.id)} aria-label={`Remove ${line.name}`}><Trash2 size={16} /></button>
+        <button type="button" className="cart-remove" onClick={() => remove(line.id)} disabled={locked} aria-label={`Remove ${line.name}`}><Trash2 size={16} /></button>
       </div>
     </li>
   )
@@ -69,6 +69,9 @@ export default function Cart() {
   const [acceptTerms, setAcceptTerms] = useState(false)
   const [state, setState] = useState({ status: 'idle', error: '' })
 
+  // While payment is being set up the cart is frozen, so the order shown is
+  // always the order sent to PayFast.
+  const busy = state.status !== 'idle'
   const update = field => event => setForm(current => ({ ...current, [field]: event.target.value }))
   const zarToday = fx.status === 'ready' ? priced.dueTodayUsd * fx.rate : null
   const zarMonthly = fx.status === 'ready' ? priced.monthlyUsd * fx.rate : null
@@ -80,12 +83,13 @@ export default function Cart() {
       return
     }
     setState({ status: 'submitting', error: '' })
+    const submitted = priced.buy.map(line => ({ id: line.id, qty: line.qty }))
     try {
       const response = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          lines: priced.buy.map(line => ({ id: line.id, qty: line.qty })),
+          lines: submitted,
           customer: form,
           notes: form.notes,
           acceptTerms,
@@ -93,6 +97,7 @@ export default function Cart() {
       })
       const data = await response.json().catch(() => ({}))
       if (!response.ok || !data.action) throw new Error(data.error || 'We could not start the payment. Please try again.')
+      rememberPendingOrder(data.reference, submitted)
       try {
         window.sessionStorage.setItem('humenera-last-order', JSON.stringify({ reference: data.reference, summary: data.summary }))
       } catch { /* not essential */ }
@@ -119,8 +124,6 @@ export default function Cart() {
     )
   }
 
-  const busy = state.status !== 'idle'
-
   return (
     <main className="cart-page">
       <section className="hm-hero cart-hero">
@@ -141,7 +144,7 @@ export default function Cart() {
           {priced.buy.length > 0 && (
             <div className="hm-card cart-block">
               <h2>Pay online</h2>
-              <ul className="cart-lines">{priced.buy.map(line => <CartLine key={line.id} line={line} />)}</ul>
+              <ul className="cart-lines">{priced.buy.map(line => <CartLine key={line.id} line={line} locked={busy} />)}</ul>
             </div>
           )}
 
@@ -149,14 +152,14 @@ export default function Cart() {
             <div className="hm-card cart-block cart-block-quote">
               <h2><FileText size={19} aria-hidden="true" /> Needs a quote</h2>
               <p className="cart-block-note">These are &ldquo;from&rdquo; prices. We confirm scope and price before any work or payment.</p>
-              <ul className="cart-lines">{priced.quote.map(line => <CartLine key={line.id} line={line} />)}</ul>
+              <ul className="cart-lines">{priced.quote.map(line => <CartLine key={line.id} line={line} locked={busy} />)}</ul>
               <Link className="button button-primary" to="/quote?from=cart">Request a quote for these <ArrowRight size={16} /></Link>
             </div>
           )}
 
           <div className="cart-actions">
             <Link className="hm-button-ghost" to="/shop">Continue shopping</Link>
-            <button type="button" className="cart-clear" onClick={clear}>Empty cart</button>
+            <button type="button" className="cart-clear" onClick={clear} disabled={busy}>Empty cart</button>
           </div>
         </div>
 

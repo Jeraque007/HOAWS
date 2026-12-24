@@ -18,6 +18,46 @@ function readStoredLines() {
   }
 }
 
+const PENDING_KEY = 'humenera-pending-orders'
+const PENDING_MAX_AGE = 7 * 24 * 60 * 60 * 1000
+
+function readPending() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(PENDING_KEY) || '{}')
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+/** Remembers which items an order paid for, keyed by its reference. */
+export function rememberPendingOrder(reference, items) {
+  try {
+    const now = Date.now()
+    const pending = Object.fromEntries(
+      Object.entries(readPending()).filter(([, entry]) => now - (entry?.at || 0) < PENDING_MAX_AGE).slice(-9),
+    )
+    pending[reference] = { at: now, items: items.map(({ id, qty }) => ({ id, qty })) }
+    window.localStorage.setItem(PENDING_KEY, JSON.stringify(pending))
+  } catch {
+    // Not essential: without it the cart is simply left as it is.
+  }
+}
+
+/** Returns and forgets the items remembered for an order reference. */
+export function takePendingOrder(reference) {
+  try {
+    const pending = readPending()
+    const entry = pending[reference]
+    if (!entry) return null
+    delete pending[reference]
+    window.localStorage.setItem(PENDING_KEY, JSON.stringify(pending))
+    return Array.isArray(entry.items) ? entry.items : null
+  } catch {
+    return null
+  }
+}
+
 export function CartProvider({ children }) {
   // Starts empty on the server and on first paint; the stored cart loads
   // straight after, so prerendered HTML and the browser never disagree.
@@ -76,6 +116,18 @@ export function CartProvider({ children }) {
 
   const clear = useCallback(() => setLines([]), [])
 
+  // Takes exactly the purchased quantities out of the cart, leaving anything
+  // added afterwards (for example in another tab) where it is.
+  const removePurchased = useCallback(items => {
+    const bought = new Map((Array.isArray(items) ? items : []).map(item => [item.id, Math.max(0, Math.floor(Number(item.qty)) || 0)]))
+    setLines(current => current.flatMap(line => {
+      const qty = bought.get(line.id)
+      if (!qty) return [line]
+      const left = line.qty - qty
+      return left > 0 ? [{ ...line, qty: left }] : []
+    }))
+  }, [])
+
   const value = useMemo(() => {
     const priced = priceCart(lines)
     return {
@@ -88,8 +140,9 @@ export function CartProvider({ children }) {
       setQty,
       remove,
       clear,
+      removePurchased,
     }
-  }, [lines, loaded, add, setQty, remove, clear])
+  }, [lines, loaded, add, setQty, remove, clear, removePurchased])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

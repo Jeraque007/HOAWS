@@ -105,7 +105,7 @@
 }
 .card-panel-kicker {
   margin: 0 0 6px;
-  color: var(--muted);
+  color: #56617d;
   font: 600 13px 'DM Mono', monospace;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -162,7 +162,7 @@
 .card-socials a { justify-content: center; font-size: 15px; padding: 0 8px; }
 .tiktok-icon { color: var(--cyan-deep); font-size: 18px; font-weight: 700; }
 
-.card-note { margin: 18px 0 0; color: var(--muted); font-size: 14px; text-align: center; }
+.card-note { margin: 18px 0 0; color: #56617d; font-size: 14px; text-align: center; }
 
 @media (max-width: 960px) {
   .card-layout { grid-template-columns: 1fr; gap: 28px; }

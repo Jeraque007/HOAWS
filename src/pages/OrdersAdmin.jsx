@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FileText, LogOut, RefreshCw, ShieldCheck } from 'lucide-react'
 import QuoteDocument from '../components/QuoteDocument'
 import {
@@ -62,6 +62,9 @@ export default function OrdersAdmin() {
   const [tab, setTab] = useState('quotes')
   const [filter, setFilter] = useState('open')
   const [data, setData] = useState({ orders: [], quotes: [] })
+  // Whose data is on screen. A different sign-in (or signing out) clears it
+  // in the same update, so one admin never sees another's customer records.
+  const userRef = useRef(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [quoting, setQuoting] = useState(null)
@@ -70,22 +73,37 @@ export default function OrdersAdmin() {
     let active = true
     getAdminSession().then(({ data: sessionData }) => {
       if (!active) return
-      setSession(sessionData?.session || null)
+      applySession(sessionData?.session || null)
       setAuthLoading(false)
     }).catch(() => active && setAuthLoading(false))
-    const unsubscribe = subscribeToAdminAuth(next => active && setSession(next))
+    const unsubscribe = subscribeToAdminAuth(next => active && applySession(next))
     return () => {
       active = false
       unsubscribe()
     }
   }, [])
 
+  function applySession(next) {
+    const nextUser = next?.user?.id || null
+    if (nextUser !== userRef.current) {
+      userRef.current = nextUser
+      setData({ orders: [], quotes: [] })
+      setQuoting(null)
+      setLoading(false)
+    }
+    setSession(next)
+  }
+
   const load = useCallback(async () => {
+    const requestedFor = userRef.current
     setLoading(true)
     setError('')
     const result = await getCommerceAdminData()
-    if (result.error) setError(result.error.message || 'Could not load orders and quotes.')
-    else setData(result.data)
+    if (requestedFor !== userRef.current) return // signed-in user changed meanwhile
+    if (result.error) {
+      setError(result.error.message || 'Could not load orders and quotes.')
+      setData({ orders: [], quotes: [] })
+    } else setData(result.data)
     setLoading(false)
   }, [])
 

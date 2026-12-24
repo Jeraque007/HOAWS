@@ -23,7 +23,7 @@ export const quoteTerms = [
   },
   {
     heading: 'Cooling-off',
-    text: 'You may cancel an online purchase within 7 days of payment for a full refund, less approved third-party costs already paid on your behalf (Electronic Communications and Transactions Act, section 44).',
+    text: 'You may cancel an online purchase within 7 days of payment for a full refund, unless you asked us to start the work within those 7 days (Electronic Communications and Transactions Act, sections 42 and 44).',
   },
   {
     heading: 'Once-off work',

@@ -186,27 +186,47 @@ export default function OpsManual() {
   const [editing, setEditing] = useState(null)
   const [printAll, setPrintAll] = useState(false)
   const fileRef = useRef(null)
+  // Whose manual is on screen; see applySession.
+  const userRef = useRef(null)
 
   useEffect(() => {
     let active = true
     getAdminSession().then(({ data }) => {
       if (!active) return
-      setSession(data?.session || null)
+      applySession(data?.session || null)
       setAuthLoading(false)
     }).catch(() => active && setAuthLoading(false))
-    const unsubscribe = subscribeToAdminAuth(next => active && setSession(next))
+    const unsubscribe = subscribeToAdminAuth(next => active && applySession(next))
     return () => {
       active = false
       unsubscribe()
     }
   }, [])
 
+  // A different sign-in (or signing out) clears the manual in the same update,
+  // so it is never shown to the wrong person.
+  function applySession(next) {
+    const nextUser = next?.user?.id || null
+    if (nextUser !== userRef.current) {
+      userRef.current = nextUser
+      setSops([])
+      setSelected(null)
+      setEditing(null)
+      setLoading(false)
+    }
+    setSession(next)
+  }
+
   const load = useCallback(async () => {
+    const requestedFor = userRef.current
     setLoading(true)
     setError('')
     const result = await getOpsSops()
-    if (result.error) setError(result.error.message || 'Could not load the manual.')
-    else setSops(result.data)
+    if (requestedFor !== userRef.current) return // signed-in user changed meanwhile
+    if (result.error) {
+      setError(result.error.message || 'Could not load the manual.')
+      setSops([])
+    } else setSops(result.data)
     setLoading(false)
   }, [])
 

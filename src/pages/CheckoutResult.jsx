@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Clock, XCircle } from 'lucide-react'
-import { useCart } from '../lib/cart'
+import { takePendingOrder, useCart } from '../lib/cart'
 import { contactEmail } from '../lib/site'
 import './CheckoutResult.css'
 
@@ -16,16 +16,19 @@ export default function CheckoutResult({ outcome }) {
   const [searchParams] = useSearchParams()
   const reference = String(searchParams.get('ref') || '').toUpperCase()
   const validRef = REF_RE.test(reference)
-  const { priced, loaded, remove } = useCart()
+  const { loaded, removePurchased } = useCart()
   const [status, setStatus] = useState(outcome === 'success' ? 'checking' : 'cancelled')
   const clearedRef = useRef(false)
 
-  // After a successful return, take the paid items out of the cart (quote items stay).
+  // Only once PayFast has confirmed the payment, take out exactly what this
+  // order paid for. Pending, failed or cancelled payments leave the cart alone,
+  // and items added since (in another tab, say) stay put.
   useEffect(() => {
-    if (outcome !== 'success' || !loaded || clearedRef.current) return
+    if (!['paid', 'in_progress', 'fulfilled'].includes(status) || !validRef || !loaded || clearedRef.current) return
     clearedRef.current = true
-    priced.buy.forEach(line => remove(line.id))
-  }, [outcome, loaded, priced.buy, remove])
+    const items = takePendingOrder(reference)
+    if (items) removePurchased(items)
+  }, [status, validRef, loaded, reference, removePurchased])
 
   useEffect(() => {
     if (outcome !== 'success' || !validRef) return undefined

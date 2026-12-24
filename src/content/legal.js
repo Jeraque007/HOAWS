@@ -238,7 +238,7 @@ export const legalPages = {
       {
         heading: '1. Cooling-off period',
         body: [
-          'Under section 44 of the Electronic Communications and Transactions Act, you may cancel an online purchase within 7 days of payment without giving a reason. You get a full refund, less any third-party costs already paid on your behalf and approved by you.',
+          'Under section 44 of the Electronic Communications and Transactions Act, you may cancel an online purchase within 7 days of payment without giving a reason. We refund the full amount you paid within 30 days of your cancellation.',
           'This right does not apply to services that we have started, with your agreement, before the 7 days have ended (section 42). When you ask us to start work straight away, we will tell you that this affects your cooling-off right.',
         ],
       },

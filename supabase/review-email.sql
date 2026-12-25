@@ -15,6 +15,10 @@
 --      one-time confirmation email to digital@humenera.com - click the link in it once;
 --      after that every new review is delivered automatically.
 
+-- FormSubmit rejects requests that do not name a website, so every call below
+-- sends Origin and Referer headers. Keep them the same in every function:
+-- a different address can need its own activation. To see what FormSubmit answered:
+--   select created, status_code, content, error_msg from net._http_response order by created desc limit 5;
 create extension if not exists pg_net;
 
 create or replace function public.email_admin_on_new_review()
@@ -37,8 +41,8 @@ begin
       'status', new.status,
       'submitted_at', to_char(new.created_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI:SS UTC')
     ),
-    headers := '{"Content-Type": "application/json", "Accept": "application/json"}'::jsonb,
-    timeout_milliseconds := 5000
+    headers := '{"Content-Type": "application/json", "Accept": "application/json", "Origin": "https://www.humenera.com", "Referer": "https://www.humenera.com/contact"}'::jsonb,
+    timeout_milliseconds := 20000
   );
   return new;
 exception

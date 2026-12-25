@@ -15,6 +15,10 @@
 -- Email notifications use pg_net + FormSubmit, like supabase/review-email.sql.
 -- Enable pg_net first: Dashboard -> Database -> Extensions -> pg_net.
 
+-- FormSubmit rejects requests that do not name a website, so every call below
+-- sends Origin and Referer headers. Keep them the same in every function:
+-- a different address can need its own activation. To see what FormSubmit answered:
+--   select created, status_code, content, error_msg from net._http_response order by created desc limit 5;
 create extension if not exists pg_net;
 
 -- ---------------------------------------------------------------------------
@@ -320,8 +324,8 @@ begin
       'indicative_monthly_usd', coalesce(new.indicative_monthly_usd::text, '-'),
       'message', coalesce(new.message, '-')
     ),
-    headers := '{"Content-Type": "application/json", "Accept": "application/json"}'::jsonb,
-    timeout_milliseconds := 5000
+    headers := '{"Content-Type": "application/json", "Accept": "application/json", "Origin": "https://www.humenera.com", "Referer": "https://www.humenera.com/contact"}'::jsonb,
+    timeout_milliseconds := 20000
   );
   return new;
 exception
@@ -365,8 +369,8 @@ begin
         'payfast_payment_id', coalesce(new.payfast_payment_id, '-'),
         'notes', coalesce(new.notes, '-')
       ),
-      headers := '{"Content-Type": "application/json", "Accept": "application/json"}'::jsonb,
-      timeout_milliseconds := 5000
+      headers := '{"Content-Type": "application/json", "Accept": "application/json", "Origin": "https://www.humenera.com", "Referer": "https://www.humenera.com/contact"}'::jsonb,
+      timeout_milliseconds := 20000
     );
   end if;
   return new;

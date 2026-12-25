@@ -72,7 +72,7 @@ Checkout charges the once-off total plus the first month of any monthly items. I
 2. `supabase/setup-admin.sql` (grants your login admin access)
 3. `supabase/commerce.sql` (orders, payments, quote requests and email notifications; needs the `pg_net` extension)
 
-The first notification email triggers a one-time FormSubmit confirmation sent to `digital@humenera.com`. Click the link in it once.
+The first notification email triggers a one-time FormSubmit confirmation sent to `digital@humenera.com`. Click the link in it once. Until then FormSubmit delivers nothing, although requests are still saved and shown in `/orders/admin`.
 
 ### Going live with PayFast
 

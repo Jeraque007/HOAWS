@@ -44,7 +44,6 @@ body {
 
 img { max-width: 100%; display: block; }
 a { color: inherit; text-decoration: none; }
-a:visited { color: inherit; }
 button, input, textarea, select { font: inherit; }
 .container { width: min(1180px, calc(100% - 72px)); margin: 0 auto; }
 .eyebrow {

@@ -42,7 +42,7 @@ export default function Contact() {
       setState({ status: 'idle', error: error?.message || 'Something went wrong. Please email or WhatsApp us instead.', reference: '' })
       return
     }
-    setState({ status: 'sent', error: '', reference: data })
+    setState({ status: 'sent', error: '', reference: data.reference, confirmationSent: data.confirmationSent })
   }
 
   return (
@@ -77,6 +77,7 @@ export default function Contact() {
                 <CheckCircle2 size={40} aria-hidden="true" />
                 <h2>Message received</h2>
                 <p>Your reference is <strong>{state.reference}</strong>. We&apos;ll reply to {form.email} within two business days.</p>
+                {state.confirmationSent && <p>We&apos;ve emailed you a copy. If you don&apos;t see it, check your spam folder.</p>}
               </div>
             ) : (
               <>

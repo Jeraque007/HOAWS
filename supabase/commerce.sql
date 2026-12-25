@@ -12,14 +12,7 @@
 --   * Admins (rows in public.review_admins) can read everything and update
 --     order and quote statuses from /orders/admin.
 --
--- Email notifications use pg_net + FormSubmit, like supabase/review-email.sql.
--- Enable pg_net first: Dashboard -> Database -> Extensions -> pg_net.
-
--- FormSubmit rejects requests that do not name a website, so every call below
--- sends Origin and Referer headers. Keep them the same in every function:
--- a different address can need its own activation. To see what FormSubmit answered:
---   select created, status_code, content, error_msg from net._http_response order by created desc limit 5;
-create extension if not exists pg_net;
+-- Emails are sent by the website (api/_lib/email.js), not by the database.
 
 -- ---------------------------------------------------------------------------
 -- References: HUM-261222-7F3A9 (orders) and HUM-Q-261222-7F3A9 (quotes)
@@ -268,123 +261,17 @@ create policy "Admins update quote requests" on public.quote_requests
   with check (exists (select 1 from public.review_admins where user_id = auth.uid()));
 
 -- ---------------------------------------------------------------------------
--- Email notifications (FormSubmit forwards to digital@humenera.com).
--- The first message triggers a one-time FormSubmit confirmation email to that
--- address - click the link in it once and later messages arrive normally.
+-- Emails are sent by the website itself (api/_lib/email.js) from the
+-- digital@humenera.com mailbox. These lines remove the older FormSubmit
+-- notifications so nobody is emailed twice.
 -- ---------------------------------------------------------------------------
-create or replace function public.humenera_items_text(items jsonb)
-returns text
-language sql
-immutable
-as $$
-  select coalesce(string_agg(
-    coalesce(i->>'qty', '1') || ' x ' || coalesce(i->>'name', i->>'id', '?')
-      || coalesce(' (' || nullif(i->>'price', '') || ')', ''),
-    E'\n'), 'None')
-  from jsonb_array_elements(coalesce(items, '[]'::jsonb)) as i;
-$$;
-
-create or replace function public.email_admin_on_quote_request()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-begin
-  perform net.http_post(
-    url := 'https://formsubmit.co/ajax/digital@humenera.com',
-    body := jsonb_build_object(
-      '_subject', case when new.kind = 'enquiry' then 'New enquiry ' else 'New quote request ' end || new.reference,
-      '_template', 'table',
-      '_captcha', 'false',
-      '_replyto', new.email,
-      'email', new.email,
-      '_autoresponse', 'Thank you for contacting Humenera. Your reference is ' || new.reference
-        || '. We will reply within two business days'
-        || case when new.kind = 'quote' then ' with a written quote. Each quote lists the items and prices, how long it is valid and our key terms.' else '.' end
-        || E'\n\nGood to know before you decide:'
-        || E'\n- All prices are in US dollars. PayFast charges in South African rand at the exchange rate on the day you pay.'
-        || E'\n- You may cancel an online purchase within 7 days of payment for a full refund, less approved third-party costs.'
-        || E'\n- Once-off work: full refund before work starts; after that we refund the value of work not yet done.'
-        || E'\n- Monthly services: cancel by email at least 7 days before your next billing date. Part-months are not refunded.'
-        || E'\n- Moving to your own domain: give 30 days'' notice; your Humenera address redirects to it for 3 months at no charge.'
-        || E'\n\nFull terms: https://www.humenera.com/terms'
-        || E'\nRefunds and cancellations: https://www.humenera.com/refunds'
-        || E'\nPrivacy: https://www.humenera.com/privacy',
-      'reference', new.reference,
-      'type', new.kind,
-      'name', new.name,
-      'phone', coalesce(new.phone, '-'),
-      'business', coalesce(new.business_name, '-'),
-      'topic', coalesce(new.topic, '-'),
-      'support_level', coalesce(new.support_level, '-'),
-      'budget', coalesce(new.budget, '-'),
-      'items', public.humenera_items_text(new.items),
-      'indicative_once_usd', coalesce(new.indicative_once_usd::text, '-'),
-      'indicative_monthly_usd', coalesce(new.indicative_monthly_usd::text, '-'),
-      'message', coalesce(new.message, '-')
-    ),
-    headers := '{"Content-Type": "application/json", "Accept": "application/json", "Origin": "https://www.humenera.com", "Referer": "https://www.humenera.com/contact"}'::jsonb,
-    timeout_milliseconds := 20000
-  );
-  return new;
-exception
-  when others then
-    raise warning 'quote email notification failed: %', sqlerrm;
-    return new;
-end;
-$$;
-
 drop trigger if exists quote_requests_email_admin on public.quote_requests;
-create trigger quote_requests_email_admin
-  after insert on public.quote_requests
-  for each row execute function public.email_admin_on_quote_request();
-
-create or replace function public.email_admin_on_order_paid()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-begin
-  if new.status = 'paid' and old.status is distinct from 'paid' then
-    perform net.http_post(
-      url := 'https://formsubmit.co/ajax/digital@humenera.com',
-      body := jsonb_build_object(
-        '_subject', 'Order paid ' || new.reference || ' - $' || new.due_today_usd,
-        '_template', 'table',
-        '_captcha', 'false',
-        '_replyto', new.customer_email,
-        'reference', new.reference,
-        'customer', new.customer_first_name || ' ' || new.customer_last_name,
-        'email', new.customer_email,
-        'phone', coalesce(new.customer_phone, '-'),
-        'business', coalesce(new.business_name, '-'),
-        'items', public.humenera_items_text(new.items),
-        'paid_today', '$' || new.due_today_usd || ' = R' || new.initial_zar || ' at ' || new.fx_rate,
-        'monthly', case when new.is_subscription
-          then '$' || new.monthly_usd || '/month = R' || new.recurring_zar || '/month (PayFast subscription)'
-          else 'None' end,
-        'commitment', coalesce(new.commitment_months::text || ' months', '-'),
-        'payfast_payment_id', coalesce(new.payfast_payment_id, '-'),
-        'notes', coalesce(new.notes, '-')
-      ),
-      headers := '{"Content-Type": "application/json", "Accept": "application/json", "Origin": "https://www.humenera.com", "Referer": "https://www.humenera.com/contact"}'::jsonb,
-      timeout_milliseconds := 20000
-    );
-  end if;
-  return new;
-exception
-  when others then
-    raise warning 'order email notification failed: %', sqlerrm;
-    return new;
-end;
-$$;
-
 drop trigger if exists orders_email_admin_paid on public.orders;
-create trigger orders_email_admin_paid
-  after update on public.orders
-  for each row execute function public.email_admin_on_order_paid();
+drop trigger if exists reviews_email_admin on public.reviews;
+drop function if exists public.email_admin_on_quote_request();
+drop function if exists public.email_admin_on_order_paid();
+drop function if exists public.email_admin_on_new_review();
+drop function if exists public.humenera_items_text(jsonb);
 
 -- Manual test (then delete the row):
 --   select public.submit_quote_request('{"name":"Test","email":"you@example.com","message":"Testing"}'::jsonb);

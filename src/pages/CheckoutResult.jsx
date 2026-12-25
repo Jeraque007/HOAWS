@@ -94,7 +94,7 @@ export default function CheckoutResult({ outcome }) {
 
         {validRef && <p className="checkout-ref">Order reference <strong>{reference}</strong></p>}
 
-        {paid && <p>PayFast has emailed your receipt. We&apos;ll contact you within two business days to gather what we need and schedule the work.</p>}
+        {paid && <p>PayFast emails your receipt and we email your order confirmation. We&apos;ll contact you within two business days to gather what we need and schedule the work.</p>}
         {failed && <p>Nothing was charged. You can try again from your cart, or contact us at {contactEmail}.</p>}
         {status === 'checking' && <p>This usually takes a few seconds…</p>}
         {(status === 'processing' || status === 'review') && (

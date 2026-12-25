@@ -4,7 +4,7 @@
 import { contactEmail, contactPhone } from '../lib/site'
 import { tier1 } from '../lib/pricing'
 
-export const lastUpdated = '22 December 2026'
+export const lastUpdated = '25 December 2026'
 
 // Shown on every legal page. The street address is deliberately not published
 // (the premises are residential). Section 43 of the ECT Act expects an address
@@ -191,7 +191,7 @@ export const legalPages = {
               'PayFast (South Africa) - payment processing.',
               'Supabase - secure database hosting for enquiries, quotes and orders.',
               'Vercel - website hosting.',
-              'FormSubmit - forwards notification emails to our inbox.',
+              'Purelymail - hosts our mailbox, and sends and receives our email.',
               'Google Fonts - delivers the website\'s fonts, which means your browser connects to Google.',
             ],
           },

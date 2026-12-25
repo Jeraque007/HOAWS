@@ -46,13 +46,15 @@ Tier 1 Starter ($35 setup or free with 12 months, plus $5/month) and the pricing
 | PayFast payment notifications (ITN) | `api/payfast-notify.js` |
 | Order status for the thank-you page | `api/order-status.js` |
 | Admin: orders and quote requests | `/orders/admin` (same login as `/reviews/admin`) |
-| Database tables, RLS and email notifications | `supabase/commerce.sql` |
+| Contact and quote forms: save, then email Humenera and the sender | `api/request.js` |
+| Email templates and sending (Purelymail) | `api/_lib/email.js` |
+| Database tables and RLS | `supabase/commerce.sql` |
 
 ### Sending a quote
 
 In `/orders/admin`, open a quote request and choose **Prepare quote**. Prices start from the catalogue; edit them, add lines, set the valid-until date (14 days by default) and payment terms, then **Save quote** (marks the request as quoted). **Print / save PDF** produces a one-page quote with the key terms (prices and PayFast, validity, scope, cooling-off, refunds, cancellations, moving to your own domain) and links to the full policies. **Copy email text** gives the same content as plain text. The terms summary lives in `src/content/quoteTerms.js`; keep it in step with `src/content/legal.js`.
 
-The automatic reply customers get after sending a request (in `supabase/commerce.sql`) also lists the key terms and links.
+The automatic reply customers get after sending a request (in `api/_lib/email.js`) also lists the key terms and links.
 
 Checkout charges the once-off total plus the first month of any monthly items. If the cart has monthly items, PayFast also creates a monthly subscription for the monthly total, fixed in rand at that day's rate.
 
@@ -64,15 +66,16 @@ Checkout charges the once-off total plus the first month of any monthly items. I
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server only.** Used by `api/` to write orders. Never prefix it with `VITE_` |
 | `PAYFAST_MERCHANT_ID`, `PAYFAST_MERCHANT_KEY`, `PAYFAST_PASSPHRASE` | From PayFast → Settings → Integration |
 | `PAYFAST_MODE` | `sandbox` (default) or `live` |
+| `DIGITAL_HUMENERA_COM_EMAIL_SETUP` | **Server only.** Password of the `digital@humenera.com` mailbox (Purelymail). If the mailbox password changes, update it here and redeploy |
 | `SITE_URL` | Optional. Set it to `https://www.humenera.com` in Production so PayFast return URLs always use the main domain |
 
 ### Supabase setup (SQL Editor, in this order)
 
 1. `supabase/reviews.sql` (creates `review_admins`, used for every admin page)
 2. `supabase/setup-admin.sql` (grants your login admin access)
-3. `supabase/commerce.sql` (orders, payments, quote requests and email notifications; needs the `pg_net` extension)
+3. `supabase/commerce.sql` (orders, payments and quote requests)
 
-The first notification email triggers a one-time FormSubmit confirmation sent to `digital@humenera.com`. Click the link in it once. Until then FormSubmit delivers nothing, although requests are still saved and shown in `/orders/admin`.
+Emails come from the website, not the database. If one fails, the request is still saved and shown in `/orders/admin`, and the reason is in the Vercel function logs. `supabase/turn-off-formsubmit.sql` removes the older FormSubmit emails from an existing database.
 
 ### Going live with PayFast
 

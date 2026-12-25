@@ -53,7 +53,7 @@ export default function Quote() {
       setState({ status: 'idle', error: error?.message || 'Something went wrong. Please try again, or email us.', reference: '' })
       return
     }
-    setState({ status: 'sent', error: '', reference: data })
+    setState({ status: 'sent', error: '', reference: data.reference, confirmationSent: data.confirmationSent })
   }
 
   if (state.status === 'sent') {
@@ -63,7 +63,8 @@ export default function Quote() {
         <section className="container quote-done">
           <CheckCircle2 size={44} aria-hidden="true" />
           <p>Your reference is <strong className="quote-ref">{state.reference}</strong></p>
-          <p>We&apos;ll reply to <strong>{form.email}</strong> within two business days with a confirmed scope and price in US dollars. A copy of your request is on its way to your inbox.</p>
+          <p>We&apos;ll reply to <strong>{form.email}</strong> within two business days with a confirmed scope and price in US dollars.</p>
+          {state.confirmationSent && <p>We&apos;ve emailed you a copy. If you don&apos;t see it, check your spam folder.</p>}
           <div>
             {useCartLines && <button type="button" className="hm-button-ghost" onClick={clear}>Clear my cart</button>}
             <Link className="button button-primary" to="/shop">Back to the shop <ArrowRight size={16} /></Link>

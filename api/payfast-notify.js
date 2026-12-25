@@ -1,3 +1,4 @@
+import { orderEmails, sendPair } from './_lib/email.js'
 import { confirmWithPayfast, parseItnBody, payfastConfig, verifyItnSignature } from './_lib/payfast.js'
 import { adminClient, readRawBody } from './_lib/server.js'
 
@@ -144,6 +145,18 @@ export default async function handler(req, res) {
   if (updateError) {
     console.error('payfast-notify: update failed', updateError)
     return done(500)
+  }
+
+  // Confirm the order by email the first time it is paid. A resend finds
+  // payfast_payment_id already set, so nobody is emailed twice.
+  if (update.status === 'paid' && !order.payfast_payment_id) {
+    try {
+      const { data: paid, error: paidError } = await db.from('orders').select('*').eq('id', order.id).single()
+      if (paidError) throw paidError
+      await sendPair(order.reference, orderEmails(paid, { test: !config.live }))
+    } catch (mailError) {
+      console.error('payfast-notify: paid but not emailed', order.reference, mailError)
+    }
   }
   return done(200)
 }

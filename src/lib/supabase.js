@@ -273,14 +273,24 @@ function commerceConfigurationError() {
 }
 
 /**
- * Sends a quote request or enquiry through the submit_quote_request() database
- * function (visitors cannot write to the table directly) and returns its
- * reference, e.g. HUM-Q-261222-7F3A9.
+ * Sends a quote request or enquiry to /api/request, which saves it and emails
+ * Humenera and the sender. Returns { reference, confirmationSent }, with a
+ * reference like HUM-Q-261222-7F3A9.
  */
 export async function submitQuoteRequest(payload) {
-  if (!supabase) return { data: null, error: commerceConfigurationError() }
-  const { data, error } = await supabase.rpc('submit_quote_request', { payload })
-  return { data: data || null, error }
+  try {
+    const response = await fetch('/api/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    const data = await response.json()
+    if (!response.ok || !data.reference) throw new Error(data.error || '')
+    return { data, error: null }
+  } catch (error) {
+    const known = error instanceof Error && !(error instanceof TypeError) && !(error instanceof SyntaxError) && error.message
+    return { data: null, error: new Error(known || 'We could not send your request. Please email or WhatsApp us instead.') }
+  }
 }
 
 const orderFields = 'id, reference, status, customer_first_name, customer_last_name, customer_email, customer_phone, business_name, notes, items, once_usd, monthly_usd, due_today_usd, commitment_months, fx_rate, fx_source, initial_zar, recurring_zar, is_subscription, payment_status, payfast_payment_id, admin_notes, created_at, paid_at'

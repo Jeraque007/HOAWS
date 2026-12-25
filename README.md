@@ -16,7 +16,7 @@ npm run build                # client build + prerender every route into dist/
 
 ## Prices and the catalogue
 
-`src/data/catalogue.js` is **generated** from `Humenera_South_Africa_Pricing_Review_UPDATED.xlsx` (its "Original USD" column). Don't edit it by hand. After changing the workbook:
+`src/data/catalogue.js` is **generated** from `private/Humenera_South_Africa_Pricing_Review_UPDATED.xlsx` (its "Original USD" column). Don't edit it by hand. After changing the workbook:
 
 ```bash
 python scripts/catalogue-from-xlsx.py

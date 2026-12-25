@@ -10,7 +10,7 @@
 .footer-links { display: flex; flex-direction: column; gap: 9px; font-size: 14px; }
 .footer-links a:hover,
 .footer-links a:focus-visible { color: #fff; }
-.socials { display: flex; gap: 16px; margin-top: 10px; }
+.socials { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
 .facebook-icon, .tiktok-icon, .google-icon { font-size: 18px; font-weight: 700; }
 .footer-bottom {
   display: flex;

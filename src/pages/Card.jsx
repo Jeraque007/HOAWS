@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Check, Download, Facebook, Globe, Instagram, Mail, MessageCircle, Phone, RotateCw, Share2 } from 'lucide-react'
+import { Check, Download, Facebook, Globe, Instagram, Mail, MessageCircle, Phone, RotateCw, Share2, Youtube } from 'lucide-react'
 import PageHero from '../components/PageHero'
 import { contactEmail, contactPhone, contactPhoneTel, siteUrl, socials, whatsapp } from '../lib/site'
 import './Card.css'
 
-const [instagram, facebook, tiktok] = socials
+const [instagram, facebook, tiktok, youtube] = socials
 const cardUrl = `${siteUrl}/digital-card`
 
 export default function Card() {
@@ -109,6 +109,7 @@ export default function Card() {
               <a href={instagram.url} target="_blank" rel="noreferrer"><Instagram size={18} aria-hidden="true" /> Instagram</a>
               <a href={facebook.url} target="_blank" rel="noreferrer"><Facebook size={18} aria-hidden="true" /> Facebook</a>
               <a href={tiktok.url} target="_blank" rel="noreferrer"><span className="tiktok-icon" aria-hidden="true">♪</span> TikTok</a>
+              <a href={youtube.url} target="_blank" rel="noreferrer"><Youtube size={18} aria-hidden="true" /> YouTube</a>
             </div>
 
             <p className="card-note">Fourways, Sandton, South Africa · {contactEmail}</p>

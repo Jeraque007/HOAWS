@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_BOOK = ROOT / 'Humenera_South_Africa_Pricing_Review_UPDATED.xlsx'
+DEFAULT_BOOK = ROOT / 'private' / 'Humenera_South_Africa_Pricing_Review_UPDATED.xlsx'
 OUT = ROOT / 'src' / 'data' / 'catalogue.js'
 
 NS = {

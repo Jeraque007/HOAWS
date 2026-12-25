@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom'
-import { Download, Instagram } from 'lucide-react'
+import { Download, Instagram, Youtube } from 'lucide-react'
 import { contactEmail, contactPhone, contactPhoneTel, footerNavItems, googleBusiness, legalNavItems, socials } from '../lib/site'
 import './Footer.css'
 
-const [instagram, facebook, tiktok] = socials
+const [instagram, facebook, tiktok, youtube] = socials
 
 export default function Footer() {
   return (
@@ -44,6 +44,7 @@ export default function Footer() {
             <a href={instagram.url} aria-label="Humenera on Instagram" target="_blank" rel="noreferrer"><Instagram size={18} /></a>
             <a href={facebook.url} aria-label="Humenera on Facebook" target="_blank" rel="noreferrer"><span className="facebook-icon" aria-hidden="true">f</span></a>
             <a href={tiktok.url} aria-label="Humenera on TikTok" target="_blank" rel="noreferrer"><span className="tiktok-icon" aria-hidden="true">♪</span></a>
+            <a href={youtube.url} aria-label="Humenera on YouTube" target="_blank" rel="noreferrer"><Youtube size={20} /></a>
             <a href={googleBusiness} aria-label="Humenera on Google" target="_blank" rel="noreferrer"><span className="google-icon" aria-hidden="true">G</span></a>
           </div>
         </div>

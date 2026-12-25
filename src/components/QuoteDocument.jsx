@@ -3,6 +3,8 @@ import { Copy, Mail, Plus, Printer, Save, Trash2, X } from 'lucide-react'
 import { formatUsd, getProduct } from '../lib/pricing'
 import { contactEmail, contactPhone, siteUrl } from '../lib/site'
 import { QUOTE_VALID_DAYS, defaultPaymentTerms, quoteTerms, quoteTermsLinks } from '../content/quoteTerms'
+import PrintSheet, { PrintFooter, PrintHeader } from './PrintSheet'
+import { printBranded } from '../lib/print'
 import './QuoteDocument.css'
 
 const MAX_LINES = 40
@@ -120,6 +122,7 @@ export default function QuoteDocument({ quote, onSave, onClose }) {
   const [paymentTerms, setPaymentTerms] = useState(quote.quote_payment_terms || defaultPaymentTerms)
   const [note, setNote] = useState(quote.quote_note || '')
   const [status, setStatus] = useState('')
+  const [printing, setPrinting] = useState(false)
 
   // Unnamed lines are dropped everywhere (preview, totals, email and save),
   // so the totals always match the lines the customer sees.
@@ -128,13 +131,15 @@ export default function QuoteDocument({ quote, onSave, onClose }) {
   const issued = quote.quoted_at ? isoDate(new Date(quote.quoted_at)) : isoDate(new Date())
 
   useEffect(() => {
-    const clear = () => document.body.classList.remove('printing-quote')
+    const clear = () => setPrinting(false)
     window.addEventListener('afterprint', clear)
-    return () => {
-      window.removeEventListener('afterprint', clear)
-      clear()
-    }
+    return () => window.removeEventListener('afterprint', clear)
   }, [])
+
+  // The print copy is on the page by the time this runs.
+  useEffect(() => {
+    if (printing) printBranded(`Quote ${quote.reference}`)
+  }, [printing, quote.reference])
 
   function updateLine(index, changes) {
     setLines(current => current.map((line, i) => (i === index ? { ...line, ...changes } : line)))
@@ -174,12 +179,53 @@ export default function QuoteDocument({ quote, onSave, onClose }) {
     }
   }
 
-  function print() {
-    document.body.classList.add('printing-quote')
-    window.print()
-  }
-
   const mailto = `mailto:${quote.email}?subject=${encodeURIComponent(`Your Humenera quote ${quote.reference}`)}`
+
+  const quoteDocument = (
+    <article className="quote-doc" aria-label={`Quote ${quote.reference} preview`}>
+      <PrintHeader label="Quote" reference={quote.reference} />
+
+      <dl className="quote-doc-meta">
+        <div><dt>For</dt><dd>{quote.name}{quote.business_name ? `, ${quote.business_name}` : ''}<br />{quote.email}</dd></div>
+        <div><dt>Date</dt><dd>{displayDate(issued)}</dd></div>
+        <div><dt>Valid until</dt><dd>{displayDate(validUntil)}</dd></div>
+      </dl>
+
+      {note && <p className="quote-doc-note">{note}</p>}
+
+      <table className="quote-doc-table">
+        <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th></tr></thead>
+        <tbody>
+          {namedLines.map((line, index) => (
+            <tr key={index}><td>{line.name}</td><td>{line.qty}</td><td>{linePrice(line)}</td></tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr><th scope="row" colSpan={2}>Once-off total</th><td>{formatUsd(sum.once)}</td></tr>
+          {sum.monthly > 0 && <tr><th scope="row" colSpan={2}>Monthly total</th><td>{formatUsd(sum.monthly)}/month</td></tr>}
+        </tfoot>
+      </table>
+
+      <p className="quote-doc-pay"><strong>Payment:</strong> {paymentTerms} Prices are in US dollars and paid in rand through PayFast at the rate on the day you pay. To accept, reply with your reference number.</p>
+
+      <section className="quote-doc-terms">
+        <h3>Key terms</h3>
+        <dl>
+          {quoteTerms.map(term => (
+            <div key={term.heading}><dt>{term.heading}</dt><dd>{term.text}</dd></div>
+          ))}
+        </dl>
+        <p>
+          These terms summarise our full policies, which apply to this quote:{' '}
+          {quoteTermsLinks.map((link, index) => (
+            <span key={link.path}>{index ? ', ' : ''}{link.label} ({siteUrl.replace('https://', '')}{link.path})</span>
+          ))}.
+        </p>
+      </section>
+
+      <PrintFooter />
+    </article>
+  )
 
   return (
     <div className="qd">
@@ -215,7 +261,7 @@ export default function QuoteDocument({ quote, onSave, onClose }) {
 
         <div className="qd-actions">
           <button type="button" className="button button-primary" onClick={save} disabled={status === 'saving'}><Save size={15} aria-hidden="true" /> {status === 'saving' ? 'Saving…' : 'Save quote'}</button>
-          <button type="button" className="hm-button-ghost" onClick={print}><Printer size={15} aria-hidden="true" /> Print / save PDF</button>
+          <button type="button" className="hm-button-ghost" onClick={() => setPrinting(true)}><Printer size={15} aria-hidden="true" /> Print / save PDF</button>
           <button type="button" className="hm-button-ghost" onClick={copyEmail}><Copy size={15} aria-hidden="true" /> Copy email text</button>
           <a className="hm-button-ghost" href={mailto}><Mail size={15} aria-hidden="true" /> Open email</a>
         </div>
@@ -227,57 +273,8 @@ export default function QuoteDocument({ quote, onSave, onClose }) {
         </p>
       </div>
 
-      <article className="quote-doc" aria-label={`Quote ${quote.reference} preview`}>
-        <header className="quote-doc-head">
-          <img src="/brand/humenera-logo.webp" alt="Humenera" width="160" height="53" />
-          <div>
-            <h2>Quote</h2>
-            <p>{quote.reference}</p>
-          </div>
-        </header>
-
-        <dl className="quote-doc-meta">
-          <div><dt>For</dt><dd>{quote.name}{quote.business_name ? `, ${quote.business_name}` : ''}<br />{quote.email}</dd></div>
-          <div><dt>Date</dt><dd>{displayDate(issued)}</dd></div>
-          <div><dt>Valid until</dt><dd>{displayDate(validUntil)}</dd></div>
-        </dl>
-
-        {note && <p className="quote-doc-note">{note}</p>}
-
-        <table className="quote-doc-table">
-          <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Price</th></tr></thead>
-          <tbody>
-            {namedLines.map((line, index) => (
-              <tr key={index}><td>{line.name}</td><td>{line.qty}</td><td>{linePrice(line)}</td></tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr><th scope="row" colSpan={2}>Once-off total</th><td>{formatUsd(sum.once)}</td></tr>
-            {sum.monthly > 0 && <tr><th scope="row" colSpan={2}>Monthly total</th><td>{formatUsd(sum.monthly)}/month</td></tr>}
-          </tfoot>
-        </table>
-
-        <p className="quote-doc-pay"><strong>Payment:</strong> {paymentTerms} Prices are in US dollars and paid in rand through PayFast at the rate on the day you pay. To accept, reply with your reference number.</p>
-
-        <section className="quote-doc-terms">
-          <h3>Key terms</h3>
-          <dl>
-            {quoteTerms.map(term => (
-              <div key={term.heading}><dt>{term.heading}</dt><dd>{term.text}</dd></div>
-            ))}
-          </dl>
-          <p>
-            These terms summarise our full policies, which apply to this quote:{' '}
-            {quoteTermsLinks.map((link, index) => (
-              <span key={link.path}>{index ? ', ' : ''}{link.label} ({siteUrl.replace('https://', '')}{link.path})</span>
-            ))}.
-          </p>
-        </section>
-
-        <footer className="quote-doc-foot">
-          Humenera · Fourways, Sandton, South Africa · {contactEmail} · {contactPhone} · {siteUrl.replace('https://', '')}
-        </footer>
-      </article>
+      {quoteDocument}
+      {printing && <PrintSheet>{quoteDocument}</PrintSheet>}
     </div>
   )
 }

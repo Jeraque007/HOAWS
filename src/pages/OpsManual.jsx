@@ -10,6 +10,8 @@ import {
   signOutAdmin,
   subscribeToAdminAuth,
 } from '../lib/supabase'
+import PrintSheet, { PrintFooter, PrintHeader } from '../components/PrintSheet'
+import { printBranded } from '../lib/print'
 import './OpsManual.css'
 
 const ADD_RE = /(\[Add:[^\]]*\])/g
@@ -141,7 +143,7 @@ function SopEditor({ initial, onCancel, onSaved }) {
         <label className="hm-field">Order<input type="number" min="0" max="9999" value={form.sort_order} onChange={set('sort_order')} /></label>
         <label className="hm-field">Related codes<input value={form.related} onChange={set('related')} placeholder="OPS-01, OPS-02" /></label>
       </div>
-      <datalist id="ops-categories">{['Roles', 'Sales', 'Orders', 'Delivery', 'Monthly services', 'Billing', 'Risk', 'Team'].map(c => <option key={c} value={c} />)}</datalist>
+      <datalist id="ops-categories">{['Roles', 'Sales', 'Orders', 'Delivery', 'Monthly services', 'Billing', 'Quality checks', 'Risk', 'Team'].map(c => <option key={c} value={c} />)}</datalist>
       <datalist id="ops-roles">{['Owner', 'Designer', 'Content/Social', 'Admin/Billing'].map(r => <option key={r} value={r} />)}</datalist>
       <label className="hm-field">Purpose<textarea rows={2} value={form.purpose} onChange={set('purpose')} /></label>
       <label className="hm-field">When it applies<textarea rows={2} value={form.trigger} onChange={set('trigger')} /></label>
@@ -184,7 +186,8 @@ export default function OpsManual() {
   const [onlyTodo, setOnlyTodo] = useState(false)
   const [selected, setSelected] = useState(null)
   const [editing, setEditing] = useState(null)
-  const [printAll, setPrintAll] = useState(false)
+  // The SOPs being printed, or null.
+  const [printing, setPrinting] = useState(null)
   const fileRef = useRef(null)
   // Whose manual is on screen; see applySession.
   const userRef = useRef(null)
@@ -235,10 +238,7 @@ export default function OpsManual() {
   }, [session, load])
 
   useEffect(() => {
-    const clear = () => {
-      document.body.classList.remove('printing-ops')
-      setPrintAll(false)
-    }
+    const clear = () => setPrinting(null)
     window.addEventListener('afterprint', clear)
     return () => window.removeEventListener('afterprint', clear)
   }, [])
@@ -324,12 +324,12 @@ export default function OpsManual() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
-  function print(all) {
-    setPrintAll(all)
-    document.body.classList.add('printing-ops')
-    // Let React render the print copy before the dialog opens.
-    setTimeout(() => window.print(), 50)
-  }
+  // The print copy is on the page by the time this runs.
+  useEffect(() => {
+    if (!printing) return
+    const [first] = printing
+    printBranded(printing.length > 1 ? 'Operations manual' : `${first.code} ${first.title}`)
+  }, [printing])
 
   return (
     <main className="ops-manual">
@@ -362,7 +362,7 @@ export default function OpsManual() {
               <button type="button" className="hm-button-ghost" onClick={() => fileRef.current?.click()}><Upload size={15} aria-hidden="true" /> Import file</button>
               <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={importFile} />
               <button type="button" className="hm-button-ghost" onClick={exportFile} disabled={!sops.length}><Download size={15} aria-hidden="true" /> Export file</button>
-              <button type="button" className="hm-button-ghost" onClick={() => print(true)} disabled={!sops.length}><Printer size={15} aria-hidden="true" /> Print all</button>
+              <button type="button" className="hm-button-ghost" onClick={() => setPrinting(sops)} disabled={!sops.length}><Printer size={15} aria-hidden="true" /> Print all</button>
               <button type="button" className="hm-button-ghost" onClick={load} disabled={loading}><RefreshCw size={15} aria-hidden="true" /> {loading ? 'Loading…' : 'Refresh'}</button>
               <button type="button" className="hm-button-ghost" onClick={() => signOutAdmin()}><LogOut size={15} aria-hidden="true" /> Sign out</button>
             </div>
@@ -414,7 +414,7 @@ export default function OpsManual() {
                     <>
                       <div className="ops-main-actions">
                         <button type="button" className="hm-button-ghost" onClick={() => setEditing(current)}><Pencil size={15} aria-hidden="true" /> Edit</button>
-                        <button type="button" className="hm-button-ghost" onClick={() => print(false)}><Printer size={15} aria-hidden="true" /> Print / save PDF</button>
+                        <button type="button" className="hm-button-ghost" onClick={() => setPrinting([current])}><Printer size={15} aria-hidden="true" /> Print / save PDF</button>
                         <button type="button" className="hm-button-ghost ops-danger" onClick={() => remove(current)}><Trash2 size={15} aria-hidden="true" /> Delete</button>
                       </div>
                       <SopView sop={current} onSelectCode={code => sops.some(s => s.code === code) && setSelected(code)} />
@@ -425,16 +425,24 @@ export default function OpsManual() {
               </div>
             )}
 
-            <div className="ops-print" aria-hidden="true">
-              {printAll && (
-                <div className="ops-print-cover">
-                  <img src="/brand/humenera-logo.webp" alt="" width="200" height="66" />
-                  <h1>Operations manual</h1>
-                  <p>Internal. Printed {new Date().toLocaleDateString('en-ZA', { dateStyle: 'long' })}.</p>
-                </div>
-              )}
-              {(printAll ? sops : current ? [current] : []).map(sop => <SopView key={sop.code} sop={sop} />)}
-            </div>
+            {printing && (
+              <PrintSheet>
+                {printing.length > 1 && (
+                  <div className="ops-print-cover print-page">
+                    <img src="/brand/humenera-logo.webp" alt="Humenera" width="320" height="105" />
+                    <h1>Operations manual</h1>
+                    <p>Internal. Printed {new Date().toLocaleDateString('en-ZA', { dateStyle: 'long' })}.</p>
+                  </div>
+                )}
+                {printing.map(sop => (
+                  <div className="print-page" key={sop.code}>
+                    <PrintHeader label="Operations manual" reference={sop.code} />
+                    <SopView sop={sop} />
+                    <PrintFooter note="Internal document. Do not share outside Humenera." />
+                  </div>
+                ))}
+              </PrintSheet>
+            )}
           </>
         )}
       </section>

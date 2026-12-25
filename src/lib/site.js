@@ -12,6 +12,7 @@ export const socials = [
   { label: 'Instagram', url: 'https://www.instagram.com/humenera.digital/' },
   { label: 'Facebook', url: 'https://www.facebook.com/humenera.digital' },
   { label: 'TikTok', url: 'https://www.tiktok.com/@humenera.digital' },
+  { label: 'YouTube', url: 'https://www.youtube.com/@Humenera.digital' },
 ]
 
 export const googleBusiness = 'https://www.google.com/search?q=Humenera+South+Africa'

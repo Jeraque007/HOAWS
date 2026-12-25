@@ -28,10 +28,6 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.quote-doc-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 16px; border-bottom: 3px solid #1d3c91; }
-.quote-doc-head img { height: 53px; width: auto; }
-.quote-doc-head h2 { margin: 0; font-size: 28px; text-align: right; color: #1d3c91; }
-.quote-doc-head p { margin: 0; font: 600 14px 'DM Mono', monospace; text-align: right; }
 .quote-doc-meta { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin: 18px 0; }
 .quote-doc-meta dt { color: #5d6782; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .quote-doc-meta dd { margin: 2px 0 0; font-weight: 600; }
@@ -55,7 +51,6 @@
 .quote-doc-terms dt { font-weight: 700; font-size: 13px; }
 .quote-doc-terms dd { margin: 0; font-size: 12.5px; color: #3a4562; }
 .quote-doc-terms > p { margin: 12px 0 0; font-size: 12.5px; color: #3a4562; }
-.quote-doc-foot { margin-top: 20px; padding-top: 10px; border-top: 1px solid #e3e7f2; color: #5d6782; font-size: 12px; text-align: center; }
 
 @media (max-width: 720px) {
   .qd-lines thead { display: none; }
@@ -68,20 +63,9 @@
   .quote-doc-terms dl { grid-template-columns: 1fr; }
 }
 
-/* Print only the quote document. */
 @media print {
-  body.printing-quote * { visibility: hidden; }
-  body.printing-quote .quote-doc,
-  body.printing-quote .quote-doc * { visibility: visible; }
-  body.printing-quote .quote-doc {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    border: 0;
-    padding: 0;
-    font-size: 12px;
-  }
-  body.printing-quote .quote-doc-table thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  @page { size: A4; margin: 16mm; }
+  .print-sheet .quote-doc { border: 0; padding: 0; font-size: 12px; }
+  .print-sheet .quote-doc-meta { grid-template-columns: 2fr 1fr 1fr; }
+  .print-sheet .quote-doc-terms dl { grid-template-columns: 1fr 1fr; }
+  .print-sheet .quote-doc-table thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

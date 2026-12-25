@@ -79,7 +79,6 @@
 .library-need .button { margin-top: 18px; }
 
 .library-print { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 0; border: 0; background: none; color: #3158d8; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.library-print-footer { display: none; }
 
 @media (max-width: 1000px) {
   .library-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -91,15 +90,10 @@
   .library-standards-list div { grid-template-columns: 1fr; gap: 2px; }
 }
 
-/* Print one guide on its own */
-@media print {
-  body.printing-guide * { visibility: hidden; }
-  body.printing-guide .library-card.is-printing,
-  body.printing-guide .library-card.is-printing * { visibility: visible; }
-  body.printing-guide .library-card.is-printing { position: absolute; top: 0; left: 0; width: 100%; border: 0; box-shadow: none; font-size: 14px; }
-  body.printing-guide .library-card.is-printing summary,
-  body.printing-guide .library-card.is-printing .library-print { display: none; }
-  body.printing-guide .library-card.is-printing h3 { font-size: 26px; }
-  body.printing-guide .library-print-footer { display: block; margin-top: 30px; color: #6d7892; font-size: 12px; }
-  @page { size: A4; margin: 18mm; }
-}
+/* Printed guide (inside PrintSheet) */
+.library-print-title { margin: 0 0 8px; font-size: 28px; line-height: 1.2; }
+.library-print-points { display: grid; gap: 14px; margin: 22px 0; padding: 0; list-style: none; font-size: 16px; }
+.library-print-points li { display: flex; gap: 12px; }
+.library-print-points li::before { content: ''; flex: none; width: 15px; height: 15px; margin-top: 3px; border: 1.5px solid #1d3c91; border-radius: 3px; }
+.library-print-notes { margin: 28px 0 0; color: #1d3c91; font-size: 17px; }
+.library-print-lines span { display: block; height: 32px; border-bottom: 1px solid #d5dbec; }

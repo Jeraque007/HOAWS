@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, BookOpen, Check, Clock, Printer, Search } from 'lucide-react'
+import PrintSheet, { PrintFooter, PrintHeader } from '../components/PrintSheet'
+import { printBranded } from '../lib/print'
 import { clientChecklist, processSteps, standardsList } from '../content/serviceStandards'
 import './SOPLibrary.css'
 
@@ -77,22 +79,18 @@ export default function SOPLibrary() {
   const [searchParams] = useSearchParams()
   const [query, setQuery] = useState(searchParams.get('q') || '')
   const [category, setCategory] = useState('All resources')
-  const [printing, setPrinting] = useState('')
+  const [printing, setPrinting] = useState(null)
 
   useEffect(() => {
-    const clear = () => {
-      document.body.classList.remove('printing-guide')
-      setPrinting('')
-    }
+    const clear = () => setPrinting(null)
     window.addEventListener('afterprint', clear)
     return () => window.removeEventListener('afterprint', clear)
   }, [])
 
-  function printGuide(title) {
-    setPrinting(title)
-    document.body.classList.add('printing-guide')
-    setTimeout(() => window.print(), 50)
-  }
+  // The print copy is on the page by the time this runs.
+  useEffect(() => {
+    if (printing) printBranded(printing.title)
+  }, [printing])
 
   const visibleResources = useMemo(() => {
     const search = query.trim().toLowerCase()
@@ -197,21 +195,20 @@ export default function SOPLibrary() {
           {visibleResources.length ? (
             <div className="library-grid">
               {visibleResources.map(resource => (
-                <article className={`library-card ${printing === resource.title ? 'is-printing' : ''}`} key={resource.title}>
+                <article className="library-card" key={resource.title}>
                   <div className="library-card-top">
                     <span className="library-card-icon"><BookOpen size={18} aria-hidden="true" /></span>
                     <span className="library-type">{resource.type}</span>
                   </div>
                   <h3>{resource.title}</h3>
                   <p>{resource.summary}</p>
-                  <details open={printing === resource.title || undefined}>
+                  <details>
                     <summary>Open resource</summary>
                     <ul>{resource.points.map(point => <li key={point}>{point}</li>)}</ul>
-                    <button type="button" className="library-print" onClick={() => printGuide(resource.title)}>
+                    <button type="button" className="library-print" onClick={() => setPrinting(resource)}>
                       <Printer size={15} aria-hidden="true" /> Print / save PDF
                     </button>
                   </details>
-                  <p className="library-print-footer">Humenera · www.humenera.com</p>
                 </article>
               ))}
             </div>
@@ -235,6 +232,20 @@ export default function SOPLibrary() {
           <Link className="button button-primary" to="/contact">Talk to Humenera <ArrowUpRight size={16} /></Link>
         </div>
       </section>
+
+      {printing && (
+        <PrintSheet>
+          <PrintHeader label={printing.type} />
+          <h1 className="library-print-title">{printing.title}</h1>
+          <p>{printing.summary}</p>
+          <ul className="library-print-points">
+            {printing.points.map(point => <li key={point}>{point}</li>)}
+          </ul>
+          <h2 className="library-print-notes">Your notes</h2>
+          <div className="library-print-lines" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <span key={i} />)}</div>
+          <PrintFooter note="Find more free guides at www.humenera.com/sop-library" />
+        </PrintSheet>
+      )}
     </main>
   )
 }

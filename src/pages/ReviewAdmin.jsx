@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Bell, Check, LogOut, RefreshCw, ShieldCheck, X } from 'lucide-react'
 import ReviewStars from '../components/ReviewStars'
-import SEO from '../components/SEO'
 import {
   getAdminSession,
   getReviewModerationData,
@@ -154,13 +153,12 @@ export default function ReviewAdmin() {
   }
 
   if (authLoading) {
-    return <main className="review-admin-page"><SEO /><div className="review-admin-state">Checking admin session…</div></main>
+    return <main className="review-admin-page"><div className="review-admin-state">Checking admin session…</div></main>
   }
 
   if (!session) {
     return (
       <main className="review-admin-page">
-        <SEO />
         <section className="page-hero review-admin-hero">
           <div className="container page-hero-inner">
             <p className="eyebrow">Private workspace</p>
@@ -190,7 +188,6 @@ export default function ReviewAdmin() {
 
   return (
     <main className="review-admin-page">
-      <SEO />
       <section className="page-hero review-admin-hero">
         <div className="container page-hero-inner">
           <p className="eyebrow">Private workspace</p>
@@ -202,7 +199,7 @@ export default function ReviewAdmin() {
         <div className="container">
           <div className="review-admin-toolbar">
             <div>
-              <Link className="review-admin-back" to="/reviews"><ArrowLeft size={15} /> Back to Reviews</Link>
+              <Link className="review-admin-back" to="/"><ArrowLeft size={15} /> Back to the site</Link>
               <p className="eyebrow">Signed in as {session.user?.email || 'administrator'}</p>
             </div>
             <button className="review-admin-signout" type="button" onClick={handleSignOut}><LogOut size={15} /> Sign out</button>

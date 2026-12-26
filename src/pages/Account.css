@@ -1,0 +1,12 @@
+.account-page { color: var(--ink); background: #fff; }
+.account-hero { padding: 62px 0; color: #fff; background: linear-gradient(115deg,#18316e,#3157c2 67%,#674dd1); }
+.account-hero p { margin: 0 0 8px; color: #d6ddff; font-size: 14px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.account-hero h1 { margin: 0; font-size: clamp(2.5rem,5vw,4.2rem); letter-spacing: -.065em; }
+.account-content { background: #f7f8fc; }
+.account-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.account-grid article { min-height: 260px; padding: 22px; border: 1px solid #e3e7f3; border-radius: 13px; background: #fff; }
+.account-grid article > span { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 11px; background: #eef1ff; color: #5266c8; }
+.account-grid h2 { margin: 22px 0 8px; font-size: 18px; }
+.account-grid p { color: #69758f; font-size: 15px; line-height: 1.7; }
+.account-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; color: #4c61c4; font-size: 14px; font-weight: 800; }
+@media (max-width:700px){.account-grid{grid-template-columns:1fr}}

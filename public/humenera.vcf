@@ -1,0 +1,20 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Ellis;Sylvana;;;
+FN:Sylvana Ellis
+ORG:Humenera
+TITLE:Founder
+TEL;TYPE=CELL,VOICE:+27740145161
+EMAIL;TYPE=INTERNET,WORK:digital@humenera.com
+URL:https://www.humenera.com
+item1.URL:https://www.instagram.com/humenera.digital/
+item1.X-ABLabel:Instagram
+item2.URL:https://www.facebook.com/humenera.digital
+item2.X-ABLabel:Facebook
+item3.URL:https://www.tiktok.com/@humenera.digital
+item3.X-ABLabel:TikTok
+item4.URL:https://www.youtube.com/@Humenera.digital
+item4.X-ABLabel:YouTube
+ADR;TYPE=WORK:;;;Fourways, Sandton;Gauteng;;South Africa
+NOTE:Humenera - Discover · Connect · Grow. Get your business online on a Humenera subdomain.
+END:VCARD

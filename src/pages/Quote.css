@@ -1,0 +1,52 @@
+.quote-page { min-height: 70vh; background: #f7f8fc; color: var(--ink); }
+.quote-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: 24px; padding: 40px 0 90px; }
+.quote-form { display: grid; gap: 16px; padding: 26px; }
+.quote-form h2,
+.quote-help h2 { margin: 0; font-size: 21px; letter-spacing: -.03em; }
+.quote-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.quote-form .button { justify-self: start; }
+.quote-small { margin: 0; color: #5f6b86; font-size: 13px; }
+.quote-small a { color: #3158d8; text-decoration: underline; }
+
+.quote-support { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.quote-support legend { margin-bottom: 8px; color: #2f3a55; font-size: 14px; font-weight: 700; }
+.quote-support label {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid #d5dbeb;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+}
+.quote-support label.is-selected { border: 2px solid #3f57cf; background: #f4f6ff; }
+.quote-support input { position: absolute; opacity: 0; }
+.quote-support label:focus-within { outline: 3px solid rgba(74, 101, 255, .3); }
+.quote-support strong { font-size: 15px; }
+.quote-support span { color: #5f6b86; font-size: 13px; }
+
+.quote-aside { display: grid; gap: 16px; }
+.quote-cart,
+.quote-help { padding: 20px; }
+.quote-cart ul { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.quote-cart li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.quote-cart li strong { flex: 0 0 auto; color: #2f45b8; }
+.quote-help { display: grid; gap: 10px; }
+.quote-help a { display: flex; align-items: center; gap: 8px; color: #2f45b8; font-size: 15px; font-weight: 700; }
+.quote-help p { margin: 4px 0 0; color: #5f6b86; font-size: 14px; line-height: 1.55; }
+
+.quote-done { display: grid; justify-items: center; gap: 10px; max-width: 640px; padding: 56px 0 100px; color: #3a4562; text-align: center; font-size: 16px; line-height: 1.6; }
+.quote-done svg { color: #2e8a4a; }
+.quote-done p { margin: 0; }
+.quote-ref { color: #2f45b8; font-size: 20px; letter-spacing: .02em; }
+.quote-done div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+
+@media (max-width: 980px) {
+  .quote-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .quote-row,
+  .quote-support { grid-template-columns: 1fr; }
+  .quote-form { padding: 18px; }
+}

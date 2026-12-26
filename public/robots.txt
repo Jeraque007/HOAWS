@@ -1,5 +1,12 @@
 User-agent: *
 Allow: /
 Disallow: /reviews/admin
+Disallow: /promos/admin
+Disallow: /orders/admin
+Disallow: /ops-manual
+Disallow: /cart
+Disallow: /checkout/
+Disallow: /account
+Disallow: /api/
 
-Sitemap: https://www.hoaws.co.za/sitemap.xml
+Sitemap: https://www.humenera.com/sitemap.xml

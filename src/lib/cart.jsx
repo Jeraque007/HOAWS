@@ -64,9 +64,13 @@ export function CartProvider({ children }) {
   const [lines, setLines] = useState([])
   const [loaded, setLoaded] = useState(false)
 
-  useEffect(() => {
+  // Called by <RestoreCart />.
+  const restore = useCallback(() => {
     setLines(readStoredLines())
     setLoaded(true)
+  }, [])
+
+  useEffect(() => {
     function onStorage(event) {
       if (event.key === STORAGE_KEY) setLines(readStoredLines())
     }
@@ -141,10 +145,23 @@ export function CartProvider({ children }) {
       remove,
       clear,
       removePurchased,
+      restore,
     }
-  }, [lines, loaded, add, setQty, remove, clear, removePurchased])
+  }, [lines, loaded, add, setQty, remove, clear, removePurchased, restore])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+}
+
+/**
+ * Loads the saved cart. Render it inside the same <Suspense> as the page: its
+ * effect then runs only after React has attached to the prerendered page.
+ * Loading any earlier changes the cart mid-way, and React would throw the
+ * prerendered page away and redraw it.
+ */
+export function RestoreCart() {
+  const { restore } = useCart()
+  useEffect(() => restore(), [restore])
+  return null
 }
 
 export function useCart() {

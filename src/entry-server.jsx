@@ -2,10 +2,10 @@ import { Writable } from 'node:stream'
 import { createElement } from 'react'
 import { StaticRouter } from 'react-router-dom'
 import { renderToPipeableStream } from 'react-dom/server'
-import App from './App'
+import App, { pageFileFor } from './App'
 import { defaultDescription, defaultTitle, resolveRouteMeta, routePaths } from './lib/seo-routes'
 
-export { defaultDescription, defaultTitle, resolveRouteMeta, routePaths }
+export { pageFileFor, defaultDescription, defaultTitle, resolveRouteMeta, routePaths }
 
 /**
  * Server entry used only at build time by scripts/prerender.mjs.

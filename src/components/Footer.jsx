@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Download, Instagram, Youtube } from 'lucide-react'
 import { contactEmail, contactPhone, contactPhoneTel, footerNavItems, googleBusiness, legalNavItems, socials } from '../lib/site'
@@ -6,6 +7,10 @@ import './Footer.css'
 const [instagram, facebook, tiktok, youtube] = socials
 
 export default function Footer() {
+  // Starts at the build year so the first render matches the prerendered HTML.
+  const [year, setYear] = useState(__BUILD_YEAR__)
+  useEffect(() => setYear(new Date().getFullYear()), [])
+
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -51,7 +56,7 @@ export default function Footer() {
       </div>
 
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} Humenera. Payments are processed securely by PayFast.</span>
+        <span>© {year} Humenera. Payments are processed securely by PayFast.</span>
         <a href="/humenera.vcf"><Download size={14} /> Save contact</a>
       </div>
     </footer>

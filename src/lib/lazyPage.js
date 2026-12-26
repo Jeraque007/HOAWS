@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { createElement, lazy, useState } from 'react'
 
 const RELOAD_FLAG = 'humenera-chunk-reload'
 
@@ -19,21 +19,41 @@ function storage(action) {
   }
 }
 
-export function lazyPage(importer) {
-  return lazy(async () => {
-    try {
-      const module = await importer()
-      storage(store => store.removeItem(RELOAD_FLAG))
-      return module
-    } catch (error) {
-      const alreadyReloaded = storage(store => store.getItem(RELOAD_FLAG))
-      // Reload only when the flag can be stored, so a blocked store can never
-      // cause a reload loop.
-      if (typeof window !== 'undefined' && !alreadyReloaded && storage(store => { store.setItem(RELOAD_FLAG, '1'); return true })) {
-        window.location.reload()
-        return new Promise(() => {}) // keep showing the loader while the page reloads
-      }
-      throw error
+async function loadPage(importer) {
+  try {
+    const module = await importer()
+    storage(store => store.removeItem(RELOAD_FLAG))
+    return module
+  } catch (error) {
+    const alreadyReloaded = storage(store => store.getItem(RELOAD_FLAG))
+    // Reload only when the flag can be stored, so a blocked store can never
+    // cause a reload loop.
+    if (typeof window !== 'undefined' && !alreadyReloaded && storage(store => { store.setItem(RELOAD_FLAG, '1'); return true })) {
+      window.location.reload()
+      return new Promise(() => {}) // keep the current screen while the page reloads
     }
-  })
+    throw error
+  }
+}
+
+/**
+ * A code-split page with a preload() method. Once preloaded it renders straight
+ * away; React.lazy would show the loading spinner first even for loaded code.
+ */
+export function lazyPage(importer) {
+  let loaded = null
+  const load = async () => {
+    const module = await loadPage(importer)
+    loaded = module.default
+    return module
+  }
+  const Lazy = lazy(load)
+
+  function Page(props) {
+    // Chosen once per mount: swapping later would remount and lose page state.
+    const [Component] = useState(() => loaded || Lazy)
+    return createElement(Component, props)
+  }
+  Page.preload = load
+  return Page
 }

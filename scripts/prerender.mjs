@@ -14,7 +14,7 @@
  * template) and the SSR bundle (it needs dist-ssr/entry-server.js to render
  * with).
  */
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -161,12 +161,47 @@ async function findSsrEntry() {
   return join(ssrDir, entry)
 }
 
+// The manifest is only needed here. The SSR build does not touch dist/, so it is
+// still present, and it is removed at the end so it is never deployed.
+const manifestDir = join(distDir, '.vite')
+const manifest = JSON.parse(await readFile(join(manifestDir, 'manifest.json'), 'utf8'))
+
+/**
+ * Links a page's own CSS and JS in its <head>. The template only links the
+ * shared bundle, so without this the page appears partly styled until its code
+ * has loaded.
+ */
+function linkPageAssets(html, routePath) {
+  const file = pageFileFor(routePath)
+  if (!file) return html
+
+  const scripts = []
+  const styles = []
+  const seen = new Set()
+  function visit(key) {
+    const chunk = manifest[key]
+    if (!chunk) throw new Error(`prerender: ${key} is missing from the Vite manifest`)
+    if (seen.has(key) || chunk.isEntry) return
+    seen.add(key)
+    for (const imported of chunk.imports || []) visit(imported)
+    scripts.push(chunk.file)
+    styles.push(...(chunk.css || []))
+  }
+  visit(`src/pages/${file}.jsx`)
+
+  const tags = [
+    ...new Set(styles.map(href => `<link rel="stylesheet" crossorigin href="/${href}">`)),
+    ...new Set(scripts.map(href => `<link rel="modulepreload" crossorigin href="/${href}">`)),
+  ].filter(tag => !html.includes(tag))
+  return replaceOnce(html, /<\/head>/, `  ${tags.join('\n    ')}\n  </head>`, 'closing head')
+}
+
 const template = await readFile(join(distDir, 'index.html'), 'utf8')
 if (template.split(ROOT_OPEN).length !== 2) {
   throw new Error('prerender: expected exactly one <div id="root"> in dist/index.html.')
 }
 
-const { render, resolveRouteMeta, routePaths } = await import(
+const { pageFileFor, render, resolveRouteMeta, routePaths } = await import(
   pathToFileURL(await findSsrEntry()).href
 )
 
@@ -185,7 +220,7 @@ for (const routePath of routePaths) {
   // would park the rendered page as a sibling of the div and duplicate it once
   // React mounts, so only the opening tag is matched and the template's own
   // closing tag does the rest.
-  const html = buildHead(template, meta).replace(ROOT_OPEN, `${ROOT_OPEN}${body}`)
+  const html = linkPageAssets(buildHead(template, meta), routePath).replace(ROOT_OPEN, () => `${ROOT_OPEN}${body}`)
 
   const outputFile = outputFileFor(routePath)
   await mkdir(dirname(outputFile), { recursive: true })
@@ -200,19 +235,22 @@ for (const routePath of routePaths) {
 // The bundle still boots and the router shows the NotFound page.
 {
   const home = resolveRouteMeta('/')
-  const notFoundBody = bodyOf(await render('/__humenera-not-found__'))
-  const notFoundHtml = buildHead(template, {
+  const notFoundPath = '/__humenera-not-found__'
+  const notFoundBody = bodyOf(await render(notFoundPath))
+  const notFoundHtml = linkPageAssets(buildHead(template, {
     title: 'Page not found | Humenera',
     description: home.description,
     robots: 'noindex, nofollow',
     canonical: home.canonical,
-  })
+  }), notFoundPath)
     // A missing page has no canonical address or page-level structured data.
     .replace(/\s*<link\b[^>]*rel="canonical"[^>]*>/, '')
     .replace(/\s*<script type="application\/ld\+json" id="seo-page-json-ld">[\s\S]*?<\/script>/, '')
-    .replace(ROOT_OPEN, `${ROOT_OPEN}${notFoundBody}`)
+    .replace(ROOT_OPEN, () => `${ROOT_OPEN}${notFoundBody}`)
   await writeFile(join(distDir, '404.html'), notFoundHtml, 'utf8')
   console.log(`  ${'(not found)'.padEnd(16)} -> ${relative(root, join(distDir, '404.html'))}`)
 }
+
+await rm(manifestDir, { recursive: true, force: true })
 
 console.log(`Prerendered ${routePaths.length} routes and the 404 page.`)
